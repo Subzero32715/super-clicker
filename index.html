@@ -1986,23 +1986,29 @@ body.calm #hype{animation:none}
 
   function show() {
     if (!ME || !S) return;
-    const A = data(), td = isOwner() ? 25 : today();
+    const A = data(), td = today();
+    /* doors opened too early go back to sealed; doors from past days open by themselves */
+    let sealed = 0, auto = 0;
+    for (const k of Object.keys(A.d)) if (+k > td) { delete A.d[k]; sealed++; }
+    for (let d = 1; d < td; d++) if (!A.d[d]) { A.d[d] = { t: reward(d).t, auto: 1 }; auto++; }
+    if (sealed || auto) { save(true); updateStats(); }
+    if (auto) toast(auto + ' missed door' + (auto > 1 ? 's' : '') + ' opened for you!', 'good');
     const cell = (d) => {
       const o = A.d[d];
       if (o) return '<button class="advd open' + (d === 25 ? ' big' : '') + '" disabled>' + (d === 25 ? '🎁 DAY 25: ' : '') + o.t.replace(/</g, '&lt;') + '</button>';
-      const lock = d > td;
+      const lock = d !== td;
       return '<button class="advd' + (d === 25 ? ' big' : '') + (lock ? ' lock' : '') + (d === today() ? ' today' : '') + '" data-d="' + d + '">' + (d === 25 ? '🎅 DAY 25: THE BIG GIFT' : d) + '</button>';
     };
     const days = []; for (let d = 1; d <= 24; d++) days.push(cell(d));
     const m = modal('<div style="text-align:center"><h3>🎄 ADVENT CALENDAR 🎄</h3><div class="advt" id="advT">' +
-      (today() ? 'Open one door a day. Days you missed stay open to you!' : 'Opens on December 1. Come back then!') + '</div><div class="advgrid">' + days.join('') + cell(25) +
+      (today() ? 'Open today\'s door. Missed days open by themselves, and future doors stay sealed.' : 'Opens on December 1. Come back then!') + '</div><div class="advgrid">' + days.join('') + cell(25) +
       '</div><div class="small">Each door gives a sub, a code reward, or a Christmas-variant sub. Day 25: a Christmas Santa\'s Workshop (1% chance of the DLC code instead).</div><div class="mbtns"><button class="btn alt" id="advX">CLOSE</button></div></div>');
     const q = (s) => m.querySelector(s);
     q('#advX').onclick = closeModal;
     m.querySelectorAll('.advd[data-d]').forEach((b) => {
       b.onclick = () => {
         const d = +b.dataset.d, A2 = data();
-        if (A2.d[d] || d > (isOwner() ? 25 : today())) return;
+        if (A2.d[d] || d !== today()) return;
         const o = reward(d);
         A2.d[d] = { t: o.t };
         save(true); updateStats(); sfx(d === 25 ? 'jackpot' : 'win');
