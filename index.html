@@ -2495,5 +2495,101 @@ body.xmas #xmasSnow{display:block}
   });
 })();
 </script>
+<script>
+/* LOGIN FIX: accept the password however the device hashed it, say clearly what is wrong, keep a second copy of accounts, backup/restore file */
+(function () {
+  const OWN = () => String(CONFIG.OWNER).toLowerCase();
+  const SAVEK = (u) => CONFIG.SAVE_PREFIX + u.toLowerCase();
+  /* plain JS SHA-256 so a page opened without crypto.subtle can still check an account made with it */
+  function sha256(str) {
+    const K = [], H = [];
+    const p = (n) => { const r = Math.sqrt(n), f = Math.cbrt(n); return [r, f]; };
+    let pc = 0; for (let c = 2; pc < 64; c++) { let pr = true; for (let d = 2; d * d <= c; d++) if (c % d === 0) { pr = false; break; } if (pr) { if (pc < 8) H[pc] = (Math.pow(c, .5) % 1) * 4294967296 | 0; K[pc] = (Math.pow(c, 1 / 3) % 1) * 4294967296 | 0; pc++; } }
+    const b = new TextEncoder().encode(str), l = b.length, n = (((l + 8) >> 6) + 1) << 4, w = new Uint32Array(n);
+    for (let i = 0; i < l; i++) w[i >> 2] |= b[i] << (24 - (i % 4) * 8);
+    w[l >> 2] |= 0x80 << (24 - (l % 4) * 8); w[n - 1] = l * 8; w[n - 2] = Math.floor(l * 8 / 4294967296);
+    const rr = (x, k) => (x >>> k) | (x << (32 - k)), W = new Array(64), h = H.slice();
+    for (let o = 0; o < n; o += 16) {
+      for (let i = 0; i < 64; i++) { if (i < 16) W[i] = w[o + i]; else { const a = W[i - 15], c = W[i - 2]; W[i] = (W[i - 16] + (rr(a, 7) ^ rr(a, 18) ^ (a >>> 3)) + W[i - 7] + (rr(c, 17) ^ rr(c, 19) ^ (c >>> 10))) | 0; } }
+      let [a, b2, c, d, e, f, g, hh] = h;
+      for (let i = 0; i < 64; i++) { const t1 = (hh + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + W[i]) | 0, t2 = ((rr(a, 2) ^ rr(a, 13) ^ rr(a, 22)) + ((a & b2) ^ (a & c) ^ (b2 & c))) | 0; hh = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b2; b2 = a; a = (t1 + t2) | 0; }
+      h[0] = (h[0] + a) | 0; h[1] = (h[1] + b2) | 0; h[2] = (h[2] + c) | 0; h[3] = (h[3] + d) | 0; h[4] = (h[4] + e) | 0; h[5] = (h[5] + f) | 0; h[6] = (h[6] + g) | 0; h[7] = (h[7] + hh) | 0;
+    }
+    return h.map((x) => (x >>> 0).toString(16).padStart(8, '0')).join('');
+  }
+  const fallback = (salt, pw) => 'f' + hash(salt + pw) + hash(pw + salt);
+  const variants = (pw) => { const s = new Set([pw, pw.trim()]); try { s.add(pw.normalize('NFC')); s.add(pw.normalize('NFKC')); s.add(pw.trim().normalize('NFKC')); } catch (e) {} return [...s]; };
+
+  /* second copy of the account list, in IndexedDB */
+  const idb = (fn) => new Promise((res) => { try { const r = indexedDB.open('sc_backup', 1); r.onupgradeneeded = () => r.result.createObjectStore('k'); r.onerror = () => res(null); r.onsuccess = () => { try { res(fn(r.result)); } catch (e) { res(null); } }; } catch (e) { res(null); } });
+  const idbPut = (v) => idb((db) => { db.transaction('k', 'readwrite').objectStore('k').put(v, 'accts'); });
+  const idbGet = () => new Promise((res) => { idb((db) => { const q = db.transaction('k').objectStore('k').get('accts'); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }).then((x) => { if (x === null) setTimeout(() => res(null), 600); }); });
+  const mirror = () => { try { const a = ACCTS(); if (Object.keys(a).length) idbPut(JSON.stringify(a)); } catch (e) {} };
+  (async () => {
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+    try {
+      const cur = ACCTS(), raw = await idbGet();
+      if (raw) { const old = JSON.parse(raw); let n = 0; for (const k in old) if (!cur[k]) { cur[k] = old[k]; n++; } if (n) lsSet('sc_accounts', cur); }
+    } catch (e) {}
+    mirror();
+  })();
+
+  const form = document.getElementById('a-login'), err = () => document.getElementById('l-err');
+  if (form) form.onsubmit = async (ev) => {
+    ev.preventDefault();
+    const E = err(), u = document.getElementById('l-user').value.trim().toLowerCase(), pw = document.getElementById('l-pass').value;
+    if (!u || !pw) { E.textContent = 'Type your username and password.'; return; }
+    const A = ACCTS(), a = A[u];
+    if (!a) { E.textContent = 'No account "' + u + '" is saved in this browser. Accounts are stored on the device and web address they were made on. Try LOG IN FROM ANOTHER DEVICE, RESTORE FROM BACKUP FILE, or the original address.'; return; }
+    let hit = null;
+    try {
+      const have = [a.hash, a.hashF].filter(Boolean);
+      for (const v of variants(pw)) {
+        const cands = [fallback(a.salt, v), sha256(a.salt + ':' + v)];
+        try { if (subtleOK()) cands.push(await pwHash(a.salt, v)); } catch (e) {}
+        const m = cands.find((c) => have.includes(c));
+        if (m) { hit = { v, sha: sha256(a.salt + ':' + v), fb: fallback(a.salt, v) }; break; }
+      }
+    } catch (e) { E.textContent = 'Login check failed: ' + e.message; return; }
+    if (!hit) { E.textContent = 'Wrong password for "' + u + '".'; return; }
+    /* store both hash styles so it works on any device/context from now on */
+    try { a.hash = hit.sha; a.hashF = hit.fb; lsSet('sc_accounts', A); mirror(); } catch (e) {}
+    if (u === OWN()) { try { await unlockOwner(pw); } catch (e) { OWNER_KEYS = null; } }
+    E.textContent = '';
+    enter(a);
+    if (BANS.includes(u) && u !== OWN()) showBannedWait();
+  };
+  /* new accounts also get mirrored + carry both hashes */
+  const su = document.getElementById('a-signup');
+  if (su) su.addEventListener('submit', () => setTimeout(async () => { try { const A = ACCTS(), a = A[document.getElementById('s-user').value.trim().toLowerCase()]; if (a && a.salt && !a.hashF) { const pw = document.getElementById('s-pass').value; if (pw) { a.hashF = fallback(a.salt, pw); if (!a.hash) a.hash = sha256(a.salt + ':' + pw); lsSet('sc_accounts', A); } } mirror(); } catch (e) {} }, 900));
+
+  /* backup file: download from Settings, restore from the login screen */
+  function dl(name, text) { const b = new Blob([text], { type: 'application/json' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { a.remove(); URL.revokeObjectURL(a.href); }, 800); }
+  function backup() { if (!ME) return; save(true); const u = ME.username.toLowerCase(); dl('super-clicker-' + u + '-backup.json', JSON.stringify({ sc: 1, u, acct: ACCTS()[u] || ME, save: lsGet(SAVEK(u), S) })); toast('Backup downloaded. Keep it safe: it holds your account.'); }
+  const rsBase = renderSettings;
+  renderSettings = function () {
+    const r = rsBase.apply(this, arguments);
+    try { const pg = document.getElementById('page'); if (pg && !document.getElementById('bkBtn')) { const d = document.createElement('div'); d.className = 'panel'; d.innerHTML = '<h3>ACCOUNT BACKUP</h3><p class="small">Accounts live in this browser. Download a backup file so you can always get back in, on any device, with RESTORE FROM BACKUP FILE on the login screen.</p><button class="btn alt" id="bkBtn">DOWNLOAD BACKUP</button>'; pg.appendChild(d); d.querySelector('#bkBtn').onclick = backup; } } catch (e) {}
+    return r;
+  };
+  const stack = document.querySelector('#auth .stack');
+  if (stack && !document.getElementById('goRestore')) {
+    const bt = document.createElement('button'); bt.className = 'btn alt'; bt.type = 'button'; bt.id = 'goRestore'; bt.textContent = 'RESTORE FROM BACKUP FILE';
+    const fi = document.createElement('input'); fi.type = 'file'; fi.accept = '.json,application/json'; fi.hidden = true;
+    bt.onclick = () => fi.click();
+    fi.onchange = async () => {
+      try {
+        const d = JSON.parse(await fi.files[0].text());
+        if (!d || !d.sc || !d.u || !d.acct || !d.acct.salt || !d.acct.hash) throw 0;
+        const A = ACCTS(); A[d.u.toLowerCase()] = d.acct; lsSet('sc_accounts', A); if (d.save) lsSet(SAVEK(d.u), d.save); mirror();
+        alert('Restored "' + d.u + '". Now press LOG IN and use your password.');
+      } catch (e) { alert('That is not a valid backup file.'); }
+      fi.value = '';
+    };
+    stack.appendChild(bt); stack.appendChild(fi);
+  }
+  window.__loginfix = { sha256, fallback };
+})();
+</script>
 </body>
 </html>
