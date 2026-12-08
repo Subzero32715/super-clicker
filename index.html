@@ -2029,7 +2029,7 @@ body.calm #hype{animation:none}
   const hms = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)); return String(Math.floor(s / 3600)).padStart(2, '0') + ':' + String(Math.floor(s / 60) % 60).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
   const esc2 = (t) => String(t).replace(/</g, '&lt;');
   function inner(o) {
-    if (o.k && ITEMS[o.k]) { let u = ''; try { u = spriteURL(o.k); } catch (e) {} return (u ? '<img src="' + u + '" alt="">' : '<em>🎁</em>') + '<span>' + esc2(ITEMS[o.k].name) + '</span>' + (o.v === 'xmas' ? '<span class="tag">CHRISTMAS</span>' : ''); }
+    if (o.k && ITEMS[o.k]) { let u = ''; try { u = spriteURL(o.v === 'xmas' ? o.k + '#xmas' : o.k); } catch (e) {} return (u ? '<img src="' + u + '" alt="">' : '<em>🎁</em>') + '<span>' + esc2(ITEMS[o.k].name) + '</span>' + (o.v === 'xmas' ? '<span class="tag">CHRISTMAS</span>' : ''); }
     return '<em>' + ICON(o) + '</em><span>' + esc2(o.t.replace(/^Code: /, '')) + '</span>';
   }
   function show() {
@@ -2854,14 +2854,15 @@ body.xmas #xmasSnow{display:block}
   const SNOW = '<circle cx="18" cy="92" r="1.6" fill="#fff"/><circle cx="82" cy="88" r="1.4" fill="#fff"/><circle cx="50" cy="96" r="1.6" fill="#fff"/><circle cx="8" cy="60" r="1.2" fill="#fff"/><circle cx="94" cy="62" r="1.3" fill="#fff"/>';
   const HC = {}, base1 = spriteURL;
   spriteURL = function (k) {
-    const u = base1.apply(this, arguments);
+    const kk = typeof k === 'string' ? k.split('#')[0] : k, isX = window.__hatForce || (typeof k === 'string' && /#xmas$/.test(k));
+    const u = base1.call(this, kk);
     const dec = new Date().getMonth() === 11;
-    if (!dec || typeof u !== 'string' || u.indexOf('data:') !== 0 || u.length > 3e6) return u;
-    const c = HC[k]; if (c && c.u === u) return c.h;
+    if (!isX || !dec || typeof u !== 'string' || u.indexOf('data:') !== 0 || u.length > 3e6) return u;
+    const c = HC[kk]; if (c && c.u === u) return c.h;
     const href = u.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><image href="' + href + '" x="9" y="15" width="82" height="82" preserveAspectRatio="xMidYMid meet" style="image-rendering:pixelated"/>' + SNOW + HAT + '</svg>';
     const h = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg).replace(/'/g, '%27');
-    HC[k] = { u, h }; return h;
+    HC[kk] = { u, h }; return h;
   };
 })();
 </script>
@@ -2900,19 +2901,10 @@ body.xmas #xmasSnow{display:block}
     ['Infinite Eye', 'infinite', 0.006, 'eye'], ['Red Singularity', 'infinite', 0.002, 'hole'], ['The Last Coin', 'infinite', 0.0003, 'coin']
   ];
   try {
-    addCustomPack({ id: 'c_crimson', name: 'Crimson Void', cost: 1e30, color: '#8a0016', motif: 'stars', items: LIST.map((x) => ({ n: x[0], r: x[1], w: x[2] })) });
-    LIST.forEach((x) => { SPR['c_crimson/' + x[0]] = crimsonSprite(x[3], x[1] === 'infinite' || x[1] === 'omega'); });
-    ITEMS['c_crimson/Infinite Eye'].how = 'Infinite rarity: only from special packs, shop specials and secret subs.';
+//     addCustomPack({ id: 'c_crimson', name: 'Crimson Void', cost: 1e30, color: '#8a0016', motif: 'stars', items: LIST.map((x) => ({ n: x[0], r: x[1], w: x[2] })) });
+//     LIST.forEach((x) => { SPR['c_crimson/' + x[0]] = crimsonSprite(x[3], x[1] === 'infinite' || x[1] === 'omega'); });
+//     ITEMS['c_crimson/Infinite Eye'].how = 'Infinite rarity: only from special packs, shop specials and secret subs.';
   } catch (e) { console.error('crimson pack', e); }
-  /* a secret Infinite sub hides in the Bill Cipher pack at a tiny chance */
-  try {
-    const bp = PACKS.find((x) => x.id === 'c_bill');
-    if (bp && !ITEMS['c_bill/Crimson Bill']) {
-      const it = { name: 'Crimson Bill', rarity: 'infinite', w: 0.00002, pack: bp, key: 'c_bill/Crimson Bill', how: 'A super rare secret Infinite sub hiding in the Bill Cipher pack.' };
-      bp.items.push(it); ITEMS[it.key] = it; SPR[it.key] = crimsonSprite('tri', true);
-    }
-  } catch (e) {}
-
   /* Infinite can never come out of fusions unless a parent is Infinite */
   try {
     const fzBase = fzReg;
@@ -2979,7 +2971,8 @@ body.xmas #xmasSnow{display:block}
   }
   const srBase = showReveal;
   showReveal = function (a) {
-    const out = srBase.apply(this, arguments);
+    let out; window.__hatForce = !!(a && a.v === 'xmas');
+    try { out = srBase.apply(this, arguments); } finally { window.__hatForce = false; }
     try {
       const key = a && a.key, it = key && ITEMS[key];
       if (it && (it.rarity === 'elite' || it.rarity === 'infinite')) {
@@ -3000,7 +2993,7 @@ body.xmas #xmasSnow{display:block}
   let override = null;
   const tier = () => { if (override != null) return override; const hr = (FIGHT - Date.now()) / 36e5; if (hr <= 0) return Date.now() < FIGHT_END + 6 * 36e5 ? 3 : 0; return hr <= 6 ? 3 : hr <= 24 ? 2 : hr <= 72 ? 1 : 0; };
   const WH = [['The air is calm.', 'The coin hums softly.', 'Nothing stirs. Nothing yet.', 'Peace.'], ['The coin is warm.', 'Did the stars just blink?', 'Something is listening.'], ['IT IS ALMOST TIME.', 'The coin is cracking.', 'Saturday.', 'HE IS WATCHING.'], ['TURN BACK.', 'SATURDAY AT ONE.', 'YOU CANNOT KEEP THE COIN.', 'HELLO.']];
-  if (!document.getElementById('unkCss')) document.head.insertAdjacentHTML('beforeend', '<style id="unkCss">#unkO{position:fixed;inset:0;z-index:99980;background:#02030a;animation:unkIn .8s ease-out;cursor:default}@keyframes unkIn{from{opacity:0}to{opacity:1}}#unkO canvas{position:absolute;inset:0;width:100%;height:100%}.unkT{position:absolute;left:18px;top:14px;font:700 12px/1.2 "Press Start 2P",monospace;color:#9fb4ff;opacity:.7;letter-spacing:.2em}.unkW{position:absolute;left:0;right:0;bottom:92px;text-align:center;font:700 15px "Press Start 2P",monospace;color:#cfe0ff;opacity:0;transition:opacity 1.6s;text-shadow:0 0 14px #5b7cff;padding:0 14px;line-height:1.6}.unkB{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);padding:10px 22px;border-radius:99px;border:2px solid #9fb4ff88;background:#0a1030cc;color:#cfe0ff;font:700 12px "Press Start 2P",monospace;cursor:pointer}.unkB:hover{background:#1c2a6a}#unkG{position:fixed;inset:0;z-index:99998;width:100%;height:100%;pointer-events:all}.ddi[data-p=unknown] i{background:#444!important;box-shadow:0 0 6px #7fa0ff}.ddi[data-p=unknown]{opacity:.85}</style>');
+  if (!document.getElementById('unkCss')) document.head.insertAdjacentHTML('beforeend', '<style id="unkCss">#unkO{touch-action:none;user-select:none;position:fixed;inset:0;z-index:99980;background:#02030a;animation:unkIn .8s ease-out;cursor:grab}@keyframes unkIn{from{opacity:0}to{opacity:1}}#unkO canvas{position:absolute;inset:0;width:100%;height:100%}.unkT{position:absolute;left:18px;top:14px;font:700 12px/1.2 "Press Start 2P",monospace;color:#9fb4ff;opacity:.7;letter-spacing:.2em}.unkW{position:absolute;left:0;right:0;bottom:92px;text-align:center;font:700 15px "Press Start 2P",monospace;color:#cfe0ff;opacity:0;transition:opacity 1.6s;text-shadow:0 0 14px #5b7cff;padding:0 14px;line-height:1.6}.unkB{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);padding:10px 22px;border-radius:99px;border:2px solid #9fb4ff88;background:#0a1030cc;color:#cfe0ff;font:700 12px "Press Start 2P",monospace;cursor:pointer}.unkB:hover{background:#1c2a6a}#unkG{position:fixed;inset:0;z-index:99998;width:100%;height:100%;pointer-events:all}.ddi[data-p=unknown] i{background:#444!important;box-shadow:0 0 6px #7fa0ff}.ddi[data-p=unknown]{opacity:.85}</style>');
 
   function glitchSound() {
     try {
@@ -3046,10 +3039,15 @@ body.xmas #xmasSnow{display:block}
     let glitchUntil = 0, nextGlitch = 4, whisperT = 3, shownW = '';
     const w = o.querySelector('#unkW');
     const whisper = () => { const tr = tier(), L = WH[tr], line = L[Math.floor(Math.random() * L.length)]; w.textContent = line; w.style.opacity = '1'; setTimeout(() => { w.style.opacity = '0'; }, 4200); };
-    const T0 = performance.now(); let id = 0;
+    const V = { yaw: 0.55, pit: 0.28, dx: 0, auto: true };
+    let dragging = false, lx = 0, ly = 0, left = false;
+    o.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; dragging = true; V.auto = false; lx = e.clientX; ly = e.clientY; try { o.setPointerCapture(e.pointerId); } catch (e2) {} });
+    o.addEventListener('pointermove', (e) => { if (!dragging) return; V.yaw += (e.clientX - lx) * 0.01; V.pit = Math.max(0.02, Math.min(0.5, V.pit + (e.clientY - ly) * 0.006)); lx = e.clientX; ly = e.clientY; });
+    const endDrag = () => { dragging = false; }; o.addEventListener('pointerup', endDrag); o.addEventListener('pointercancel', endDrag);
+    const T0 = performance.now(); let id = 0; let lastT = 0;
     function frame(now) {
-      if (!o.isConnected) { removeEventListener('resize', fit); return; }
-      const t = (now - T0) / 1000, tr = tier(), k = [0, 0.15, 0.55, 1][tr];
+      if (!o.isConnected) { if (!left) { document.body.appendChild(o); } else { removeEventListener('resize', fit); return; } }
+      const t = (now - T0) / 1000, tr = tier(), k = [0, 0.15, 0.55, 1][tr]; if (V.auto) V.yaw = 0.55 + Math.sin(t * 0.35) * 0.45; else if (!dragging) V.yaw += 0; lastT = t;
       const sky0 = mix([8, 10, 40], [60, 4, 10], k), sky1 = mix([27, 42, 92], [120, 14, 20], k), sky2 = mix([70, 90, 150], [190, 40, 30], k);
       const gr = g.createLinearGradient(0, 0, 0, H * 0.68); gr.addColorStop(0, 'rgb(' + sky0 + ')'); gr.addColorStop(0.6, 'rgb(' + sky1 + ')'); gr.addColorStop(1, 'rgb(' + sky2 + ')'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
       /* tier-1+ flicker of the stars */
@@ -3065,13 +3063,25 @@ body.xmas #xmasSnow{display:block}
       const cx = W / 2 + (tr >= 3 ? Math.sin(t * 40) * 1.6 : 0), by = hz + (H - hz) * 0.5, sc = Math.min(W / 900, H / 600) * 1.25;
       /* altar: steps, pedestal, runes */
       const stoneA = tr >= 2 ? '#4a2a2e' : '#59647a', stoneB = tr >= 2 ? '#2a1418' : '#363f52';
-      const step = (wd, y, hh, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(cx - wd / 2, y); g.lineTo(cx + wd / 2, y); g.lineTo(cx + wd / 2 + 10 * sc, y + hh); g.lineTo(cx - wd / 2 - 10 * sc, y + hh); g.fill(); };
-      step(250 * sc, by - 42 * sc, 42 * sc, stoneB); step(190 * sc, by - 82 * sc, 40 * sc, stoneA); step(130 * sc, by - 118 * sc, 36 * sc, stoneB);
-      g.fillStyle = stoneA; g.fillRect(cx - 34 * sc, by - 190 * sc, 68 * sc, 74 * sc); g.fillStyle = '#7b87a0'; g.fillRect(cx - 48 * sc, by - 204 * sc, 96 * sc, 16 * sc); g.fillStyle = '#4b566c'; g.fillRect(cx - 48 * sc, by - 190 * sc, 96 * sc, 4 * sc);
+      /* 3D altar: drag to rotate */
+      const cyw = Math.cos(V.yaw), syw = Math.sin(V.yaw), cpt = Math.cos(V.pit), spt = Math.sin(V.pit), FL = 1500 * sc;
+      const PR = (x, y, z) => { x *= sc; y *= sc; z *= sc; const x1 = x * cyw + z * syw, z1 = -x * syw + z * cyw, y2 = y * cpt - z1 * spt, z2 = y * spt + z1 * cpt, p = FL / (FL + z2); return [cx + x1 * p, by - y2 * p, z2]; };
+      const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.substr(i, 2), 16));
+      const shd = (h, k) => 'rgb(' + rgb(h).map((v) => Math.max(0, Math.min(255, Math.round(v * k)))).join(',') + ')';
+      const box = (w, y0, y1, d, col) => {
+        const hx = w / 2, hz2 = d / 2, C = [[-hx, y0, -hz2], [hx, y0, -hz2], [hx, y0, hz2], [-hx, y0, hz2], [-hx, y1, -hz2], [hx, y1, -hz2], [hx, y1, hz2], [-hx, y1, hz2]].map((c) => PR(c[0], c[1], c[2]));
+        const F = [[[0, 1, 2, 3], 0.45], [[4, 5, 6, 7], 1.18], [[0, 1, 5, 4], 0.8], [[1, 2, 6, 5], 0.62], [[2, 3, 7, 6], 0.95], [[3, 0, 4, 7], 0.7]];
+        F.map((f) => ({ f, z: f[0].reduce((a, i) => a + C[i][2], 0) / 4 })).sort((a, b) => b.z - a.z).forEach((o2) => { const f = o2.f[0]; g.fillStyle = shd(col, o2.f[1]); g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 1.2; g.beginPath(); f.forEach((i, n) => n ? g.lineTo(C[i][0], C[i][1]) : g.moveTo(C[i][0], C[i][1])); g.closePath(); g.fill(); g.stroke(); });
+      };
+      /* contact shadow */
+      { const a = PR(-150, 0, -110), b = PR(150, 0, -110), c2 = PR(150, 0, 110), d2 = PR(-150, 0, 110); g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(c2[0], c2[1]); g.lineTo(d2[0], d2[1]); g.fill(); }
+      box(250, 0, 42, 190, stoneB); box(190, 42, 82, 140, stoneA); box(130, 82, 118, 100, stoneB);
+      box(68, 118, 192, 68, stoneA); box(96, 192, 206, 96, '#7b87a0');
       const glow = 0.5 + 0.5 * Math.sin(t * 1.8); g.strokeStyle = tr >= 2 ? 'rgba(255,60,60,' + (0.4 + glow * 0.5) + ')' : 'rgba(255,214,102,' + (0.35 + glow * 0.5) + ')'; g.lineWidth = 2.2 * sc; g.lineCap = 'round';
-      for (let i = 0; i < 4; i++) { const yy = by - 178 * sc + i * 15 * sc; g.beginPath(); g.moveTo(cx - 18 * sc, yy); g.lineTo(cx - 6 * sc, yy + 6 * sc); g.lineTo(cx + 4 * sc, yy - 4 * sc); g.lineTo(cx + 18 * sc, yy + 3 * sc); g.stroke(); }
+      /* runes on the four sides of the pedestal */
+      for (let s = 0; s < 4; s++) { const ang = s * Math.PI / 2, ca = Math.cos(ang), sa = Math.sin(ang), P = (u, y) => PR(u * ca + 34.5 * sa * -1 * 0 + (-sa) * 0 + 0 + (34.5 * sa) , y, 0), Q = (u, y) => { const x = u * ca + 34.5 * sa, z = -u * sa + 34.5 * ca; return PR(x, y, z); }; const a0 = Q(0, 150); const nrm = PR(34.5 * sa, 150, 34.5 * ca)[2] - PR(0, 150, 0)[2]; if (nrm > 0) continue; for (let i = 0; i < 4; i++) { const yy = 176 - i * 15, p1 = Q(-18, yy), p2 = Q(-6, yy - 6), p3 = Q(4, yy + 4), p4 = Q(18, yy - 3); g.beginPath(); g.moveTo(p1[0], p1[1]); g.lineTo(p2[0], p2[1]); g.lineTo(p3[0], p3[1]); g.lineTo(p4[0], p4[1]); g.stroke(); } }
       /* beam + coin */
-      const ty = by - 204 * sc, cr = 52 * sc, cy = ty - cr * 1.5 + Math.sin(t * 1.4) * 8 * sc;
+      const ty = PR(0, 206, 0)[1], cr = 52 * sc, cy = ty - cr * 1.5 + Math.sin(t * 1.4) * 8 * sc;
       const beam = g.createLinearGradient(0, cy, 0, 0); beam.addColorStop(0, tr >= 2 ? 'rgba(255,70,70,.28)' : 'rgba(255,224,130,.3)'); beam.addColorStop(1, 'rgba(255,224,130,0)'); g.fillStyle = beam; g.beginPath(); g.moveTo(cx - cr * 0.7, cy); g.lineTo(cx - cr * 2.2, 0); g.lineTo(cx + cr * 2.2, 0); g.lineTo(cx + cr * 0.7, cy); g.fill();
       const halo = g.createRadialGradient(cx, cy, cr * 0.2, cx, cy, cr * 3); halo.addColorStop(0, tr >= 2 ? 'rgba(255,90,70,.6)' : 'rgba(255,222,120,.65)'); halo.addColorStop(1, 'rgba(255,200,80,0)'); g.fillStyle = halo; g.fillRect(cx - cr * 3, cy - cr * 3, cr * 6, cr * 6);
       const sx = Math.max(0.1, Math.abs(Math.cos(t * 1.1))), face = Math.cos(t * 1.1) > 0;
@@ -3094,7 +3104,7 @@ body.xmas #xmasSnow{display:block}
       id = requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
-    o.querySelector('#unkX').onclick = () => { o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: 'forwards' }).onfinish = () => o.remove(); };
+    o.querySelector('#unkX').onclick = () => { left = true; o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: 'forwards' }).onfinish = () => o.remove(); };
   }
   function open() { if (document.getElementById('unkG') || document.getElementById('unkO')) return; glitchOut(altar, 1500); }
   window.__unknown = { open, altar, glitchOut, setTier: (n) => { override = n; }, tier };
@@ -3128,5 +3138,87 @@ body.xmas #xmasSnow{display:block}
   window.__weirdAppear = appear;
 })();
 </script>
+<script>
+/* TERMINAL PHASE 2: the first live event is over, the second signal is coming */
+(function () {
+  const FIGHT = Date.UTC(2026, 11, 12, 19, 0, 0), END = FIGHT + 3600000;
+  const hrs = () => (FIGHT - Date.now()) / 3600000;
+  const tier = () => { const h = hrs(); return Date.now() >= END ? 5 : h <= 0 ? 4 : h < 6 ? 3 : h < 24 ? 2 : h < 72 ? 1 : 0; };
+  if (!document.getElementById('tm2Css')) document.head.insertAdjacentHTML('beforeend', '<style id="tm2Css">#term.p2{filter:hue-rotate(-118deg) saturate(1.35)}#term.p2.t3{animation:tm2f 5s infinite}@keyframes tm2f{0%,92%,100%{transform:none}93%{transform:translateX(-5px) skewX(2deg)}95%{transform:translateX(6px)}97%{transform:none;filter:hue-rotate(-118deg) invert(.9)}}.tm2sig{padding:16px;font-size:22px;line-height:1.5}.tm2big{font-size:54px;letter-spacing:.08em;text-align:center;margin:14px 0 4px}.tm2bar{height:18px;border:1px solid #33ff66;margin:12px 0}.tm2bar i{display:block;height:100%;background:#33ff66;box-shadow:0 0 14px #33ff66;transition:width 1s}.tm2l{opacity:.85}.tm2warn{color:#fff;animation:tm2b 1s steps(2) infinite}@keyframes tm2b{50%{opacity:.25}}</style>');
+  /* new reports, unlocked as Saturday gets closer */
+  const NEW = [
+    [99, 'REPORT 070: Aftermath', 'The first gathering is over. The crowd held. The signal broke into pieces and the sky went quiet. I should feel relieved. Instead my instruments say the pieces did not vanish. They drifted outward, the way seeds do.'],
+    [99, 'REPORT 071: What the crowd did', 'He expected a frightened audience. He got a team. Every player who showed up stole a little of his attention. Count that as a victory, but it is a victory over the visible part of him.'],
+    [99, 'REPORT 073: New readings', 'A second countdown has appeared in the code. This one is not empty. It points at a Saturday, at one in the afternoon, Central time. He has rebuilt the stage and he wants the same crowd back.'],
+    [72, 'REPORT 075: He learned', 'Last time he fought with scripted attacks. This time the pattern files are different, and they are not stored anywhere I can read. He is writing them as we speak. Strong subs will not be enough. Be careful, and be many.'],
+    [48, 'REPORT 077: The coin', 'Some players found a coin on a pedestal in a place the menu does not list. It is not his. It was there before him. I do not understand it yet, but it is the only thing in the game that reacts when he gets near.'],
+    [24, 'REPORT 079: Sky', 'The stars over the pedestal flicker in time with the countdown. A day out, the hills turned a shade of rust. I measured it twice. Please do not wander there alone.'],
+    [12, 'REPORT 081: Static', 'The Weirdness has begun slipping into ordinary pages. A button that nobody placed appears for a moment and vanishes. If it shows up for you, look. It is a sign of where he is leaning on the walls.'],
+    [6, 'REPORT 083: Final preparation', 'Charge every device. Heal every sub. Tell every friend. He is not a creature who loses gracefully, and he is not likely to stay down a second time without a trick.'],
+    [1, 'REPORT 085: One hour', 'I hear him tuning up. Everything I wrote about deals still stands. Do not make one. Whatever he offers, the answer is the same as before: no.'],
+    [0, 'REPORT 086: Live', 'He is here. I am leaving this terminal open so you can see it too. Good luck, all of you. This one is for the book.'],
+  ];
+  const pushLogs = () => {
+    try {
+      const h = Math.max(0, hrs());
+      NEW.forEach((r) => { if (h <= r[0] && !LOGS.some((l) => l[0] === r[1])) LOGS.push([r[1], r[2]]); });
+      const T = tier();
+      if (T >= 5 && !LOGS.some((l) => l[0] === 'REPORT 090: Quiet')) LOGS.push(['REPORT 090: Quiet', 'Second gathering finished. The sky is calm again. I am not fooled by calm. Keep the terminal. I will write when I know more.']);
+    } catch (e) {}
+  };
+  /* extra codes */
+  const MORE = {
+    secondsignal: 'He is calling it the SECOND act. Funny. He thinks there are only two.',
+    saturday: 'Saturday. One in the afternoon. Bring snacks, meat friend.',
+    pedestal: 'Do not touch that. I did, and it touched back.',
+    unknown: 'A coin, a pedestal, a hill that is not there on Tuesdays. Everyone says it is peaceful. Everyone is correct. For now.',
+    rewind: 'Time runs forward here. Mostly.',
+  };
+  Object.keys(MORE).forEach((k, n) => { if (!CODEMAP[k]) CODEMAP[k] = { t: MORE[k], i: 300 + n }; });
+
+  const mark = () => { const t = document.getElementById('term'); if (t) { t.classList.add('p2'); t.classList.toggle('t3', tier() >= 3); } };
+  const baseOpen = termOpen;
+  termOpen = function () { pushLogs(); const r = baseOpen.apply(this, arguments); mark(); return r; };
+  const baseDesk = termDesk;
+  termDesk = function () {
+    const r = baseDesk.apply(this, arguments);
+    try {
+      mark(); pushLogs();
+      const T = tier();
+      const hello = document.querySelector('#tmBody .tmhello'); if (hello) hello.innerHTML = '&gt; ' + (T >= 5 ? 'THE SIGNAL IS QUIET' : T >= 4 ? 'HE IS HERE' : T >= 2 ? 'THE SECOND SIGNAL IS CLOSE' : 'THE SECOND SIGNAL IS COMING') + '<i></i>';
+      const foot = document.querySelector('#tmBody .tmfoot'); if (foot) foot.textContent = T >= 3 ? 'HE KNOWS YOU ARE HERE' : 'THE FIRST EVENT IS OVER. THE SECOND IS NOT.';
+      const desk = document.querySelector('#tmBody .tmdesk');
+      if (desk && !desk.querySelector('[data-a=SIGNAL]')) {
+        const b = document.createElement('button'); b.className = 'tmapp'; b.dataset.a = 'SIGNAL'; b.innerHTML = '<span>◉</span>SIGNAL<small>' + (T >= 4 ? 'live' : 'second event') + '</small>'; b.onclick = signal; desk.appendChild(b);
+      }
+    } catch (e) { console.error('term2', e); }
+    return r;
+  };
+  let iv = 0;
+  function signal() {
+    tmWin('SIGNAL', '<div class="tm2sig" id="tm2s"></div>');
+    clearInterval(iv);
+    const draw = () => {
+      const el = document.getElementById('tm2s'); if (!el) { clearInterval(iv); return; }
+      const ms = FIGHT - Date.now(), T = tier(); let s = Math.max(0, Math.floor(ms / 1000));
+      const d = Math.floor(s / 86400), hh = Math.floor(s % 86400 / 3600), mm = Math.floor(s % 3600 / 60), ss = s % 60, p = (n) => String(n).padStart(2, '0');
+      const strength = T >= 4 ? 100 : Math.max(4, Math.min(98, Math.round(100 - ms / (7 * 86400000) * 100)));
+      const L = [
+        'SOURCE: unknown, moving',
+        'LAST EVENT: contained',
+        T >= 3 ? 'TRIANGLE COUNT: rising' : 'TRIANGLE COUNT: low',
+        T >= 2 ? 'ALTAR STARS: flickering' : 'ALTAR STARS: steady',
+        T >= 3 ? '<span class="tm2warn">!! ALL PLAYERS: BE ONLINE !!</span>' : 'ALL PLAYERS: stay ready',
+      ];
+      el.innerHTML = T >= 5 ? '<div class="tm2big">SIGNAL LOST</div><p class="tm2l">The second gathering is over. Nothing is broadcasting. Keep the terminal.</p>' :
+        T >= 4 ? '<div class="tm2big tm2warn">LIVE</div><p class="tm2l">He is here. Join the fight.</p>' :
+        '<div>NEXT: SATURDAY DEC 12, 1:00 PM CT</div><div class="tm2big">' + (d ? d + 'D ' : '') + p(hh) + ':' + p(mm) + ':' + p(ss) + '</div><div>SIGNAL STRENGTH ' + strength + '%</div><div class="tm2bar"><i style="width:' + strength + '%"></i></div>' + L.map((x) => '<div class="tm2l">&gt; ' + x + '</div>').join('');
+    };
+    draw(); iv = setInterval(draw, 1000);
+  }
+  window.__term2 = { tier, signal, NEW };
+})();
+</script>
+
 </body>
 </html>
