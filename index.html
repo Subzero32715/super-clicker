@@ -2703,7 +2703,7 @@ body.xmas #xmasSnow{display:block}
 <script>
 /* SAFE SAVES: when browser storage is full, free caches instead of silently dropping accounts/saves; keep a second copy of every save in IndexedDB and restore from it */
 (function () {
-  const PROT = (k) => /^sc_(accounts|session|save_|ecdh)/.test(k);
+  const PROT = (k) => /^sc_(accounts|session|save_|ecdh)/.test(k) || /^sc_(specials|packedits|bgimgs|imgorig|ownerdb|admsub|sndat|bgmig2)$|spec|pack|img|bgi/i.test(k);
   const DB = () => new Promise((res) => { try { const r = indexedDB.open('sc_backup', 1); r.onupgradeneeded = () => r.result.createObjectStore('k'); r.onerror = () => res(null); r.onsuccess = () => res(r.result); } catch (e) { res(null); } });
   const put = async (k, v) => { const db = await DB(); if (!db) return; try { db.transaction('k', 'readwrite').objectStore('k').put(v, k); } catch (e) {} };
   const all = async () => { const db = await DB(); if (!db) return {}; return new Promise((res) => { try { const out = {}, st = db.transaction('k').objectStore('k'), c = st.openCursor(); c.onsuccess = () => { const cur = c.result; if (cur) { out[cur.key] = cur.value; cur.continue(); } else res(out); }; c.onerror = () => res(out); } catch (e) { res({}); } }); };
@@ -3342,6 +3342,142 @@ body.xmas #xmasSnow{display:block}
   new MutationObserver(kick).observe(document.body, { childList: true, subtree: true });
   setInterval(kick, 1500);
   window.__advModels = { IC, run };
+})();
+</script>
+
+<script>
+/* PACK ART: every pack gets its own painted scene behind the subs */
+(function () {
+  const KIND = {
+    space: 'cosmos', undertale: 'cosmos', kingdom: 'castle', castlevania: 'castle', minecraft: 'blocks', videogame: 'blocks', dino: 'volcano', volcanic: 'volcano',
+    candy: 'candy', snack: 'candy', squishy: 'blobs', ice: 'ice', arctic: 'ice', dlc_arctic: 'ice', blizzard: 'snow', deep: 'sea', dlc_pirate: 'sea', elemental: 'sea', duck: 'ripple', forest: 'forest', dlc_jungle: 'jungle', dlc_bug: 'jungle',
+    spring: 'petals', autumn: 'leaves', spooky: 'spooky', monster: 'spooky', shadow: 'void', fnaf: 'fnaf', glitch: 'tech', future: 'tech', mecha: 'gears', brainrot: 'tech',
+    school: 'school', chance: 'chance', mineral: 'crystal', fruit: 'fruit', weapon: 'weapon', birthday: 'party', dlc_dessert: 'candy', dlc_farm: 'farm', dlc_sports: 'sports', dlc_music: 'music', dlc_vehicle: 'road', dlc_magic: 'magic', c_bill: 'bill',
+  };
+  const kindOf = (id) => KIND[id] || (/^(elite_|ew\d|rb_)/.test(id) ? (/ew(2|5|6|10|13)$|^ew(2|5|6|10|13)$/.test(id) ? 'void' : 'royal') : null);
+  const hx = (c, k) => { const m = /^#?([0-9a-f]{6})$/i.exec(c || ''); if (!m) return c; const n = parseInt(m[1], 16); const f = (v) => Math.max(0, Math.min(255, Math.round(v))); const r = n >> 16, g = (n >> 8) & 255, b = n & 255; return k >= 0 ? 'rgb(' + f(r + (255 - r) * k) + ',' + f(g + (255 - g) * k) + ',' + f(b + (255 - b) * k) + ')' : 'rgb(' + f(r * (1 + k)) + ',' + f(g * (1 + k)) + ',' + f(b * (1 + k)) + ')'; };
+  const sp = (x, y, r, c, o) => '<path d="M' + x + ' ' + (y - r) + 'Q' + x + ' ' + y + ' ' + (x + r) + ' ' + y + 'Q' + x + ' ' + y + ' ' + x + ' ' + (y + r) + 'Q' + x + ' ' + y + ' ' + (x - r) + ' ' + y + 'Q' + x + ' ' + y + ' ' + x + ' ' + (y - r) + 'Z" fill="' + c + '" opacity="' + (o == null ? 0.8 : o) + '"/>';
+  const hill = (y, amp, col, o, R, ph) => { let d = 'M0 200L0 ' + y; for (let x = 0; x <= 200; x += 25) d += 'L' + x + ' ' + (y - Math.sin(x / 38 + ph) * amp - R() * amp * 0.3); return '<path d="' + d + 'L200 200Z" fill="' + col + '" opacity="' + o + '"/>'; };
+  const wave = (y, amp, col, o, ph) => { let d = 'M0 200L0 ' + y; for (let x = 0; x <= 200; x += 5) d += 'L' + x + ' ' + (y + Math.sin(x / 14 + ph) * amp); return '<path d="' + d + 'L200 200Z" fill="' + col + '" opacity="' + o + '"/>'; };
+  function scene(id, c, R) {
+    const lt = hx(c, 0.55), dk = hx(c, -0.55), dk2 = hx(c, -0.8), vl = hx(c, 0.8);
+    const N = (n, f) => { let s = ''; for (let i = 0; i < n; i++) s += f(i, R(), R(), R()); return s; };
+    const stars = (n, col) => N(n, (i, a, b, d) => sp(a * 200, b * 200, 1.5 + d * 3, col || '#fff', 0.35 + d * 0.5));
+    const K = kindOf(id);
+    switch (K) {
+      case 'cosmos': return stars(40) + '<ellipse cx="150" cy="150" rx="44" ry="10" fill="none" stroke="' + vl + '" stroke-width="2.5" opacity=".5" transform="rotate(-18 150 150)"/><circle cx="150" cy="150" r="26" fill="' + c + '" opacity=".55"/><circle cx="142" cy="143" r="22" fill="' + lt + '" opacity=".3"/><path d="M20 30L90 70" stroke="#fff" stroke-width="2" opacity=".5"/><circle cx="20" cy="30" r="3" fill="#fff"/>';
+      case 'castle': return '<circle cx="150" cy="45" r="22" fill="#fff6c8" opacity=".6"/>' + stars(20) + '<path d="M30 200V120h14v-10h8v10h10v-14h8v14h12V90h8v-8h10v8h8v30h12v-12h8v12h14v80z" fill="' + dk2 + '" opacity=".75"/>' + hill(190, 6, dk2, 0.8, R, 1);
+      case 'blocks': { let s = ''; for (let i = 0; i < 8; i++) { const h = 30 + Math.floor(R() * 4) * 14; s += '<rect x="' + (i * 25) + '" y="' + (200 - h) + '" width="25" height="' + h + '" fill="' + hx(c, -0.35 - R() * 0.2) + '" opacity=".75"/><rect x="' + (i * 25) + '" y="' + (200 - h) + '" width="25" height="6" fill="' + lt + '" opacity=".6"/>'; } return '<rect x="150" y="18" width="26" height="26" fill="#fff6a8" opacity=".85"/>' + s; }
+      case 'volcano': return '<path d="M30 200L90 70h20L170 200z" fill="' + dk2 + '" opacity=".75"/><path d="M90 70h20l6 14q-16 8-32 0z" fill="#ff7a1a" opacity=".85"/>' + N(8, (i, a, b) => '<circle cx="' + (90 + a * 20) + '" cy="' + (66 - b * 50) + '" r="' + (3 + b * 5) + '" fill="#ffb347" opacity="' + (0.8 - b * 0.5) + '"/>') + hill(196, 5, dk2, 0.9, R, 2);
+      case 'candy': return N(14, (i, a, b, d) => '<rect x="' + (a * 190) + '" y="' + (b * 190) + '" width="10" height="3.5" rx="1.7" fill="' + ['#fff', '#ffe066', '#7be0ff', '#b9ffa0'][i % 4] + '" opacity=".6" transform="rotate(' + (d * 180) + ' ' + (a * 190) + ' ' + (b * 190) + ')"/>') + '<path d="M100 100m0 0a4 4 0 0 1 8 0 10 10 0 0 1-20 0 17 17 0 0 1 34 0 24 24 0 0 1-48 0 31 31 0 0 1 62 0 38 38 0 0 1-76 0" fill="none" stroke="#fff" stroke-width="5" opacity=".28"/>';
+      case 'blobs': return N(9, (i, a, b, d) => '<ellipse cx="' + (a * 200) + '" cy="' + (b * 200) + '" rx="' + (16 + d * 24) + '" ry="' + (14 + d * 20) + '" fill="' + [lt, vl, dk][i % 3] + '" opacity=".22"/>');
+      case 'ice': return '<path d="M0 90Q50 60 100 85T200 70V40Q150 60 100 45T0 55z" fill="#7dffd1" opacity=".22"/>' + N(7, (i, a, b, d) => { const x = 10 + a * 180, h = 30 + d * 50; return '<path d="M' + x + ' 200l' + 8 + ' ' + -h + ' ' + 8 + ' ' + h + 'z" fill="' + vl + '" opacity="' + (0.45 + b * 0.3) + '"/>'; }) + N(26, (i, a, b, d) => '<circle cx="' + (a * 200) + '" cy="' + (b * 200) + '" r="' + (1 + d * 2) + '" fill="#fff" opacity=".7"/>');
+      case 'snow': return hill(165, 10, '#eaf6ff', 0.85, R, 0) + hill(185, 8, '#cfe6fa', 0.9, R, 2) + '<path d="M165 175l-14 0 14-28 14 28zM165 160l-12 0 12-24 12 24z" fill="#1f6b43" opacity=".85"/>' + N(40, (i, a, b, d) => '<circle cx="' + (a * 200) + '" cy="' + (b * 200) + '" r="' + (1 + d * 2.4) + '" fill="#fff" opacity="' + (0.5 + d * 0.4) + '"/>');
+      case 'sea': return N(4, (i, a) => '<path d="M' + (30 + i * 45) + ' 0l14 0 ' + (24 + a * 30) + ' 200h-30z" fill="#fff" opacity=".07"/>') + wave(60, 4, vl, 0.18, 0) + wave(170, 6, dk, 0.4, 2) + wave(188, 5, dk2, 0.55, 4) + N(14, (i, a, b, d) => '<circle cx="' + (a * 200) + '" cy="' + (60 + b * 130) + '" r="' + (2 + d * 5) + '" fill="none" stroke="#fff" stroke-width="1.4" opacity=".6"/>');
+      case 'ripple': return [18, 34, 54, 78].map((r, i) => '<ellipse cx="100" cy="115" rx="' + r * 1.4 + '" ry="' + r * 0.5 + '" fill="none" stroke="#fff" stroke-width="2" opacity="' + (0.5 - i * 0.1) + '"/>').join('') + N(8, (i, a, b, d) => '<circle cx="' + (a * 200) + '" cy="' + (b * 200) + '" r="' + (2 + d * 5) + '" fill="#fff" opacity=".25"/>');
+      case 'forest': return hill(150, 8, dk, 0.5, R, 1) + N(9, (i, a, b, d) => { const x = 8 + i * 22, h = 50 + d * 40; return '<path d="M' + x + ' 200l-14 0 14 ' + -h + ' 14 ' + h + 'z" fill="' + dk2 + '" opacity="' + (0.55 + b * 0.3) + '"/>'; }) + N(10, (i, a, b) => '<circle cx="' + (a * 200) + '" cy="' + (60 + b * 120) + '" r="2" fill="#f4ff8a" opacity=".85"/>');
+      case 'jungle': return N(7, (i, a, b, d) => '<ellipse cx="' + (a * 200) + '" cy="' + (b * 200) + '" rx="30" ry="9" fill="' + [dk, hx(c, -0.3), lt][i % 3] + '" opacity=".4" transform="rotate(' + (-60 + d * 120) + ' ' + (a * 200) + ' ' + (b * 200) + ')"/>') + '<path d="M0 0Q40 70 10 140M200 0Q150 80 190 160" fill="none" stroke="' + dk2 + '" stroke-width="3" opacity=".5"/>';
+      case 'petals': return N(18, (i, a, b, d) => '<ellipse cx="' + (a * 200) + '" cy="' + (b * 200) + '" rx="5" ry="3" fill="' + ['#fff', '#ffd1e6', '#ffb3d1'][i % 3] + '" opacity=".75" transform="rotate(' + (d * 180) + ' ' + (a * 200) + ' ' + (b * 200) + ')"/>') + hill(185, 7, '#6fcf6a', 0.55, R, 0);
+      case 'leaves': return N(16, (i, a, b, d) => '<path d="M0-8Q7 0 0 8Q-7 0 0-8z" fill="' + ['#e8731c', '#c0392b', '#f1c40f', '#a0522d'][i % 4] + '" opacity=".7" transform="translate(' + (a * 200) + ' ' + (b * 200) + ') rotate(' + (d * 360) + ') scale(' + (0.8 + d) + ')"/>') + hill(190, 6, dk2, 0.6, R, 1);
+      case 'spooky': return '<circle cx="145" cy="55" r="28" fill="#ffe9a8" opacity=".7"/>' + N(5, (i, a, b) => '<path d="M0 0q6-8 12 0q-6-3-12 0zM-14 -2q7-8 14 2z" fill="#14091f" opacity=".7" transform="translate(' + (10 + a * 170) + ' ' + (20 + b * 90) + ')"/>') + '<path d="M20 200V140q-8-14 4-26M34 160q10-6 16-18" fill="none" stroke="#120a18" stroke-width="6" opacity=".7"/>' + hill(192, 6, '#120a18', 0.85, R, 3);
+      case 'void': return N(5, (i) => '<circle cx="100" cy="100" r="' + (20 + i * 22) + '" fill="none" stroke="' + vl + '" stroke-width="1.4" stroke-dasharray="' + (4 + i * 3) + ' ' + (6 + i * 2) + '" opacity="' + (0.5 - i * 0.07) + '"/>') + stars(30, vl);
+      case 'royal': { const E = ['<path d="M55 95l15 25 30-35 30 35 15-25 4 55H51z" fill="none" stroke="#ffe27a" stroke-width="3" opacity=".4"/>', '<path d="M100 40l46 48-46 72-46-72z M54 88h92M100 40l-18 48 18 72 18-72z" fill="none" stroke="#ffe27a" stroke-width="2.4" opacity=".42"/>', '<circle cx="100" cy="100" r="40" fill="#000" opacity=".35"/><circle cx="100" cy="100" r="40" fill="none" stroke="#ffe27a" stroke-width="3" opacity=".5"/><circle cx="118" cy="92" r="36" fill="' + dk2 + '" opacity=".7"/>', '<path d="M100 30l12 44 44 12-44 12-12 44-12-44-44-12 44-12z" fill="none" stroke="#ffe27a" stroke-width="2.6" opacity=".45"/>', '<path d="M70 150V90h60v60M60 90h80M80 90V60h40v30M100 60V40" fill="none" stroke="#ffe27a" stroke-width="3" opacity=".4"/>']; return E[hash(id) % E.length] + N(12, (i, a, b, d) => '<path d="M' + (a * 200) + ' ' + (b * 200) + 'l6 8-6 10-6-10z" fill="' + [vl, '#ffe27a'][i % 2] + '" opacity=".5"/>') + stars(24, '#ffe9a0'); }
+      case 'tech': return N(9, (i) => '<path d="M0 ' + (10 + i * 22) + 'H200" stroke="' + vl + '" opacity=".13"/><path d="M' + (10 + i * 22) + ' 0V200" stroke="' + vl + '" opacity=".13"/>').replace(/<\/path>/g, '') + N(7, (i, a, b, d) => '<rect x="' + (a * 170) + '" y="' + (b * 190) + '" width="' + (20 + d * 60) + '" height="' + (3 + d * 6) + '" fill="' + [vl, '#00ffd5', '#ff3df2'][i % 3] + '" opacity=".35"/>');
+      case 'gears': return [[40, 160, 34], [150, 60, 26], [165, 165, 20]].map(([x, y, r]) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="none" stroke="' + vl + '" stroke-width="7" stroke-dasharray="6 5" opacity=".3"/><circle cx="' + x + '" cy="' + y + '" r="' + r * 0.55 + '" fill="none" stroke="' + vl + '" stroke-width="3" opacity=".3"/>').join('');
+      case 'fnaf': return N(8, (i) => '<path d="M' + (i * 25 - 20) + ' 200L' + (i * 25 + 25) + ' 130H' + (i * 25 + 50) + 'L' + (i * 25 + 25) + ' 200z" fill="' + (i % 2 ? '#fff' : '#000') + '" opacity=".12"/>') + '<circle cx="70" cy="80" r="4" fill="#fff" opacity=".85"/><circle cx="86" cy="80" r="4" fill="#fff" opacity=".85"/>';
+      case 'school': return N(10, (i) => '<path d="M0 ' + (18 + i * 19) + 'H200" stroke="#7fb0ff" stroke-width="1.2" opacity=".35"/>') + '<path d="M26 0V200" stroke="#ff7a7a" stroke-width="1.5" opacity=".45"/>' + '<path d="M120 150l12-30 12 30zM140 120l14 4" fill="none" stroke="' + vl + '" stroke-width="2" opacity=".4"/>';
+      case 'chance': return N(6, (i, a, b, d) => '<g transform="translate(' + (a * 170) + ' ' + (b * 170) + ') rotate(' + (d * 40 - 20) + ')" opacity=".3"><rect width="26" height="26" rx="5" fill="#fff"/><circle cx="8" cy="8" r="2.4"/><circle cx="18" cy="18" r="2.4"/><circle cx="13" cy="13" r="2.4"/></g>');
+      case 'crystal': return N(8, (i, a, b, d) => { const x = a * 190, y = 90 + b * 110, h = 20 + d * 40; return '<path d="M' + x + ' ' + y + 'l7 ' + -h + ' 7 ' + h + 'z" fill="' + [lt, vl, c][i % 3] + '" opacity=".5"/>'; }) + stars(16, '#fff');
+      case 'fruit': return N(6, (i, a, b, d) => '<g transform="translate(' + (a * 180 + 10) + ' ' + (b * 180 + 10) + ')" opacity=".28"><circle r="' + (12 + d * 10) + '" fill="#fff"/><circle r="' + (9 + d * 8) + '" fill="' + ['#ff6f3c', '#a6e22e', '#ffd21f'][i % 3] + '"/><path d="M0-10V10M-10 0H10" stroke="#fff" stroke-width="1.4"/></g>');
+      case 'weapon': return '<path d="M40 160L160 40M160 160L40 40" stroke="' + vl + '" stroke-width="7" stroke-linecap="round" opacity=".28"/><path d="M34 166l12-12M154 166l12-12" stroke="#ffd23f" stroke-width="7" opacity=".35"/>';
+      case 'party': return N(36, (i, a, b, d) => '<rect x="' + (a * 200) + '" y="' + (b * 200) + '" width="6" height="3" fill="' + ['#ff5fa2', '#ffd21f', '#4cc9f0', '#80ed99'][i % 4] + '" opacity=".8" transform="rotate(' + (d * 360) + ' ' + (a * 200) + ' ' + (b * 200) + ')"/>') + [[40, 150, '#ff5fa2'], [160, 140, '#4cc9f0']].map(([x, y, col]) => '<ellipse cx="' + x + '" cy="' + y + '" rx="14" ry="18" fill="' + col + '" opacity=".4"/><path d="M' + x + ' ' + (y + 18) + 'q-6 18 4 34" fill="none" stroke="#fff" opacity=".4"/>').join('');
+      case 'farm': return '<circle cx="160" cy="40" r="18" fill="#ffe27a" opacity=".7"/>' + hill(160, 8, hx(c, -0.1), 0.6, R, 1) + '<path d="M120 185v-30l16-14 16 14v30z" fill="#a83232" opacity=".7"/>' + '<path d="M0 182H200M12 172v20M52 172v20M92 172v20" stroke="#fff" stroke-width="2.4" opacity=".4"/>';
+      case 'sports': return '<circle cx="100" cy="100" r="34" fill="none" stroke="#fff" stroke-width="3" opacity=".3"/><path d="M100 0V200M0 100H200" stroke="#fff" stroke-width="2" opacity=".18"/><rect x="6" y="6" width="188" height="188" fill="none" stroke="#fff" stroke-width="3" opacity=".25"/>';
+      case 'music': return N(5, (i) => '<path d="M0 ' + (60 + i * 8) + 'H200" stroke="#fff" opacity=".28"/>').replace(/<\/path>/g, '') + N(6, (i, a, b, d) => '<g transform="translate(' + (a * 180 + 10) + ' ' + (b * 170 + 20) + ') scale(' + (0.8 + d) + ')" fill="#fff" opacity=".4"><ellipse cx="0" cy="12" rx="6" ry="4.5"/><path d="M5 12V-8q8 2 8 10" fill="none" stroke="#fff" stroke-width="2"/></g>');
+      case 'road': return '<path d="M70 200L92 100h16l22 100z" fill="' + dk2 + '" opacity=".6"/><path d="M100 200V100" stroke="#ffd23f" stroke-width="3" stroke-dasharray="8 10" opacity=".7"/>' + N(8, (i, a, b) => '<rect x="' + (a * 200) + '" y="' + (b * 80) + '" width="30" height="5" fill="#fff" opacity=".2"/>');
+      case 'magic': return '<circle cx="100" cy="100" r="62" fill="none" stroke="' + vl + '" stroke-width="2" opacity=".3"/><circle cx="100" cy="100" r="46" fill="none" stroke="' + vl + '" stroke-width="1.2" stroke-dasharray="3 5" opacity=".35"/><path d="M100 38l12 36-31-22h38l-31 22z" fill="none" stroke="#ffe27a" stroke-width="1.6" opacity=".35"/>' + stars(28, '#ffe9a0');
+      case 'bill': return '<path d="M100 28L178 170H22z" fill="#ffd21f" opacity=".16"/><path d="M100 28L178 170H22z" fill="none" stroke="#ffd21f" stroke-width="2" opacity=".5"/><ellipse cx="100" cy="118" rx="20" ry="12" fill="#fff" opacity=".35"/><circle cx="100" cy="118" r="6" fill="#111" opacity=".6"/>' + stars(26, '#ffe9a0');
+      default: return '';
+    }
+  }
+  const cache = {};
+  const base = packBG;
+  packBG = function (p) {
+    const orig = base.apply(this, arguments);
+    try {
+      if (!p || !p.id || typeof orig !== 'string' || !kindOf(p.id) || /^c_/.test(p.id) && p.id !== 'c_bill') return orig;
+      const ck = p.id + '|' + orig.length;
+      if (cache[ck]) return cache[ck];
+      let img = orig.replace(/^'|'$/g, '');
+      if (/^url\(/.test(img)) img = img.replace(/^url\(['"]?|['"]?\)$/g, '');
+      const R = mulberry(hash('pk' + p.id));
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice"><image href="' + img.replace(/&/g, '&amp;') + '" width="200" height="200" preserveAspectRatio="none"/>' + scene(p.id, p.color, R) + '</svg>';
+      return (cache[ck] = "'data:image/svg+xml," + encodeURIComponent(svg).replace(/'/g, '%27').replace(/\(/g, '%28').replace(/\)/g, '%29') + "'");
+    } catch (e) { return orig; }
+  };
+  window.__packArt = { kindOf, scene };
+})();
+</script>
+
+<script>
+/* IMAGE SAFETY: custom pack art, special sub images and backgrounds are never evicted, and every copy is mirrored into IndexedDB (no size limit) and restored if the browser loses it */
+(function () {
+  const CORE = /^sc_(accounts|session|save_|ecdh)/;
+  const IMG = /^sc_(specials|packedits|bgimgs|imgorig|ownerdb|admsub|sndat|bgmig2)$|spec|pack|img|bgi/i;
+  const isImg = (k) => !CORE.test(k) && IMG.test(k);
+  const DB = () => new Promise((res) => { try { const r = indexedDB.open('sc_imgs', 1); r.onupgradeneeded = () => r.result.createObjectStore('k'); r.onerror = () => res(null); r.onsuccess = () => res(r.result); } catch (e) { res(null); } });
+  const put = async (k, rec) => { const db = await DB(); if (!db) return; try { db.transaction('k', 'readwrite').objectStore('k').put(rec, k); } catch (e) {} };
+  const all = async () => { const db = await DB(); if (!db) return {}; return new Promise((res) => { try { const out = {}, c = db.transaction('k').objectStore('k').openCursor(); c.onsuccess = () => { const cur = c.result; if (cur) { out[cur.key] = cur.value; cur.continue(); } else res(out); }; c.onerror = () => res(out); } catch (e) { res(out); } }); };
+  const last = {};
+  const junk = (skip) => Object.keys(localStorage).filter((x) => !CORE.test(x) && !isImg(x) && x !== skip).map((x) => [x, (localStorage.getItem(x) || '').length]).sort((a, b) => b[1] - a[1]).map((a) => a[0]);
+  /* make room for key k: junk first, then the optional "original image" copies (kept in IndexedDB), never the real images */
+  function setSafe(k, txt, last2) {
+    try { localStorage.setItem(k, txt); return true; } catch (e) {}
+    const order = junk(k).concat(Object.keys(localStorage).filter((x) => x === 'sc_imgorig' && x !== k));
+    if (last2) Object.keys(localStorage).forEach((x) => { if (isImg(x) && x !== k && order.indexOf(x) < 0) order.push(x); });
+    for (const x of order) {
+      try { const old = localStorage.getItem(x); if (isImg(x) && old != null) put('img:' + x, { v: old, fail: false, t: Date.now() }); localStorage.removeItem(x); localStorage.setItem(k, txt); return true; } catch (e) {}
+    }
+    return false;
+  }
+  window.__lsFail = function (k, v) {
+    let txt; try { txt = JSON.stringify(v); } catch (e) { return; }
+    const core = CORE.test(k), img = isImg(k);
+    if (!core && !img) return;
+    put((core ? 'ls:' : 'img:') + k, { v: txt, fail: true, t: Date.now() });
+    if (setSafe(k, txt, core)) { put((core ? 'ls:' : 'img:') + k, { v: txt, fail: false, t: Date.now() }); last[k] = txt; return; }
+    if (img) { try { toast('Your browser storage is full. Your images are kept in a backup copy and will come back on reload.'); } catch (e) {} }
+  };
+  /* keep the backup copy fresh */
+  let busy = false;
+  function sync() {
+    if (busy) return; busy = true;
+    try {
+      Object.keys(localStorage).forEach((k) => {
+        if (!isImg(k)) return; const t = localStorage.getItem(k); if (t == null || t === last[k]) return;
+        last[k] = t; put('img:' + k, { v: t, fail: false, t: Date.now() });
+      });
+    } catch (e) {}
+    busy = false;
+  }
+  setInterval(sync, 6000); addEventListener('pagehide', sync); document.addEventListener('visibilitychange', () => { if (document.hidden) sync(); });
+  /* restore anything the browser lost, or any write that did not fit */
+  (async () => {
+    try {
+      const d = await all(); let changed = false;
+      for (const key in d) {
+        if (key.indexOf('img:') !== 0) continue; const k = key.slice(4), rec = d[key]; if (!rec || typeof rec.v !== 'string') continue;
+        const have = localStorage.getItem(k);
+        if (have == null || have === 'null' || have === '{}' && rec.v.length > 4 && rec.fail || rec.fail && have !== rec.v) {
+          if (k === 'sc_imgorig' && have != null) continue;
+          if (setSafe(k, rec.v, false)) { changed = true; last[k] = rec.v; put(key, { v: rec.v, fail: false, t: Date.now() }); }
+        } else last[k] = have;
+      }
+      if (changed && !sessionStorage.getItem('sc_imgrest')) { sessionStorage.setItem('sc_imgrest', '1'); location.reload(); }
+      else sync();
+    } catch (e) {}
+  })();
+  window.__imgSafe = { sync, all, isImg };
 })();
 </script>
 
