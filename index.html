@@ -807,7 +807,7 @@ const moodFor=t=>/STOP|REAL|ENOUGH|Enough|hurt|big idea|dungeon|forever|crater/i
 /* an original high, odd computer voice from the browser (not a copy of anyone) */
 function billVoice(t){try{if(typeof ST!=='undefined'&&(!ST.sfx||ST.vol<=0))return;const sy=W_.speechSynthesis;if(!sy)return;sy.cancel();const u=new SpeechSynthesisUtterance(t);u.pitch=1.8;u.rate=1.12;u.volume=Math.min(1,(typeof ST==='undefined'?70:ST.vol)/100);sy.speak(u);}catch(e){}}
 async function run(test){
-  if(F||(typeof CEV!=='undefined'&&CEV))return;
+  if(F||(typeof CEV!=='undefined'&&CEV))return;window.__ft&&__ft.start(test);
   const speed=W_.CEV_SPEED||1,f=F={dead:false,aud:[],deleted:[]},de=document.documentElement,t0=performance.now();
   stopGames();closeModal();closeReveal(true);
   const castle=W_.CASTLE;W_.CASTLE=true;try{musicApply();}catch(e){}
@@ -981,7 +981,7 @@ async function run(test){
   function end(early){
     if(f.dead&&!F)return;f.dead=true;cancelAnimationFrame(raf);windStop();score.stop();try{speechSynthesis.cancel();}catch(e){}f.aud.forEach(a=>{try{a.pause();}catch(e){}});
     removeEventListener('resize',fit);ov.remove();bg.remove();de.classList.remove('glitching','cev-shake','fin-sky');
-    f.deleted.forEach(e=>e.classList.remove('fin-del'));$('#app').classList.remove('fin-del');$('#app').inert=false;
+    window.__ft&&__ft.stop();f.deleted.forEach(e=>e.classList.remove('fin-del'));$('#app').classList.remove('fin-del');$('#app').inert=false;
     W_.CASTLE=castle;try{musicApply();}catch(e){}F=null;
   }
   try{
@@ -1002,9 +1002,9 @@ async function run(test){
     await say('???',intro,1500);hush();
     setScene((w,h,t,dt)=>{world(w,h,t,{altar:false});stars(w,h,t);draw(w,h,t,Math.min(dt,.05));});
     onDown=click;hud.hidden=false;const a=T();
-    while(T()-a<secs&&!done()){hud.textContent=title+'   '+label()+'   TIME: '+Math.max(0,secs-(T()-a)).toFixed(0);await wait(100);}
+    while(T()-a<secs&&!done()){hud.textContent=title+'   '+label()+'   TIME: '+Math.max(0,secs-(T()-a)).toFixed(0);window.__ft&&__ft.prog(title,label());await wait(100);}
     onDown=null;hud.hidden=true;
-    const won=done();tone(won?880:220,.5,'square',.1);
+    const won=done();window.__ft&&__ft.won(title,won);tone(won?880:220,.5,'square',.1);
     await say('???',won?'Yes! That is done. Keep going.':'Out of time. That will have to do. Keep moving.',700);hush();
   }
   const txt=(s,x,y,px,c)=>{g.fillStyle=c||'#fff';g.font='bold '+px+'px monospace';g.textAlign='center';g.textBaseline='middle';g.fillText(s,x,y);};
@@ -1104,7 +1104,7 @@ async function run(test){
       for(phase=0;phase<PH.length;phase++){shots.length=0;beams.length=0;spawn=1;const a=T();while(T()-a<LEN){hud.textContent='THE LAST STAND '+(phase+1)+' / '+PH.length+'   SURVIVE: '+Math.max(0,LEN-(T()-a)).toFixed(0);await wait(100);}if(phase===PH.length-1)break;}
     }finally{removeEventListener('keydown',kd);removeEventListener('keyup',ku);hud.hidden=true;}
     setScene((w,h,t)=>world(w,h,t,{altar:false}));st.mood='cane';
-    await say(BC,falls?'You fell '+falls+' times and still got up. Annoying. I like annoying.':'Not one fall. Not ONE. That is cheating, and I invented cheating.',900);hush();
+    window.__ft&&__ft.set('falls',falls);await say(BC,falls?'You fell '+falls+' times and still got up. Annoying. I like annoying.':'Not one fall. Not ONE. That is cheating, and I invented cheating.',900);hush();
   }
 
     /* 2. code */
@@ -1283,7 +1283,7 @@ async function run(test){
     hud.hidden=true;dg.h=[];
     score.play('dread');
     score.play('battle');await strikeTask();await lastStand();setScene((w,h,t)=>world(w,h,t,{altar:false}));
-    await sayAll(BC,[dg.hits<3?'Hm. Dodged like a pro. I am almost impressed. Almost.':'Ha! You bounce nicely. I enjoyed that part.','You know, I was going to turn this whole game into a smoking crater.','But then I thought: why waste such a loyal audience?','Mercy! Yes, I am feeling merciful. Is that a feeling? I will check the manual.','Come on. Follow me. I have just the place for all of you.']);
+    window.__ft&&__ft.set('hits',dg.hits);await sayAll(BC,[dg.hits<3?'Hm. Dodged like a pro. I am almost impressed. Almost.':'Ha! You bounce nicely. I enjoyed that part.','You know, I was going to turn this whole game into a smoking crater.','But then I thought: why waste such a loyal audience?','Mercy! Yes, I am feeling merciful. Is that a feeling? I will check the manual.','Come on. Follow me. I have just the place for all of you.']);
     hush();
     /* castle */
     score.play('organ');
@@ -1318,7 +1318,7 @@ async function run(test){
     await wait(1500);
     log.hidden=true;await anim(1500,p=>{st.fade=p;});
     /* 10. return to the regular game */
-    S.trapped=1;if(!test&&S.fight){S.fight.done=1;S.fight.hide=true;}
+    if(window.__ft){try{log.hidden=true;await __ft.report(test);}catch(e){console.error(e);}}S.trapped=1;if(!test&&S.fight){S.fight.done=1;S.fight.hide=true;}
     end(false);
     try{save(true);buildDD();go('shop');}catch(e){}
     toast('You are trapped in the castle... a new button appeared in the menu.','bad');
@@ -3916,6 +3916,7 @@ st.textContent=`
 .a2score{display:flex;gap:12px;margin:6px 0}.a2score div{flex:1;border:2px solid #1fb6c9;border-radius:10px;padding:8px;text-align:center}.a2score b{font-size:28px;display:block}
 .a2tbl{width:100%;border-collapse:collapse;font-size:13px}.a2tbl td,.a2tbl th{border-bottom:1px solid #ddd;padding:4px 6px;text-align:left}
 .a2note{border-bottom:1px dashed #ccc;padding:4px 0;font-size:13px}
+.a2warnbox{background:#fff3cd;border:2px solid #ffc107;border-radius:10px;padding:8px;margin:6px 0;font-size:13px}.a2okbox{background:#e6f9ee;border:2px solid #35c75a;border-radius:10px;padding:6px 8px;margin:6px 0;font-size:13px}
 `;
 document.head.appendChild(st);
 
@@ -3945,7 +3946,7 @@ function paintAdmin(root){
   const nb=Object.values(PLAYERS).filter(x=>x.u&&x.u.toLowerCase()!==me()&&x.jn&&Date.now()-x.jn<7*DAY&&!BANS.includes(x.u.toLowerCase())).sort((a,b)=>b.jn-a.jn).slice(0,8);
   const canMsg=hasCap('msg');
   const tools=t>=6?TOOLS.filter(x=>hasCap(x[0])).map(x=>'<button class="btn sm gold" data-a2t="'+x[0]+'">'+esc2(x[1])+'</button>').join(''):'';
-  const slips=g('sc_adm2_slips_'+me(),[]).slice(0,4).map(x=>'<div class="a2note">'+esc2(dnStr(x.key))+': managed '+x.m+' · abuse '+x.ab+' → <b>'+esc2(VTXT[x.v]||'')+'</b> (tier '+x.from+' → '+x.to+')</div>').join('')||'<div class="small">No payslips yet. First payday is Saturday '+esc2(dnStr(LAUNCH))+'.</div>';
+  const slips=g('sc_adm2_slips_'+me(),[]).slice(0,8).map(x=>'<div class="a2note">'+esc2(dnStr(x.key))+': managed '+x.m+' · abuse '+x.ab+' → <b>'+esc2(VTXT[x.v]||'')+'</b> (tier '+x.from+' → '+x.to+')</div>').join('')||'<div class="small">No payslips yet. First payday is Saturday '+esc2(dnStr(LAUNCH))+'.</div>';
   const html=
   '<div class="a2head"><div><b>TIER '+t+' · '+esc2(TN(t))+'</b><small>'+esc2(TIERS[t].d)+'</small></div><div style="text-align:right"><b>💵 PAYDAY: SATURDAY</b><small>'+(left<=0?'today':left+' day'+(left>1?'s':'')+' left in this pay week')+'</small></div></div>'+
   '<div class="panel osec" id="a2duties"><h3>YOUR DUTIES THIS WEEK</h3>'+duty+'<div class="small" style="margin-top:6px">Projected: managed <b>'+sc.m+'</b> · abuse <b>'+sc.ab+'</b> → <b>'+esc2(VTXT[verd])+'</b>.'+(t<6?' <b>Tiers 1–5 can only do things for themselves.</b> Tier 6 and up can affect everyone.':'')+'</div><div class="small">Abuse = spamming, hoarding self-gifts, or wasting events when almost nobody is online.</div></div>'+
@@ -4004,6 +4005,25 @@ function paintOwner(){
   $('#a2mig').onclick=()=>migrate(false);
   $('#a2ann').onclick=()=>bigModal(annText().replace(/<div class="a2you">.*?<\/div>/,'<div class="a2you">(This is what admins see once, next time they log on.)</div>')+'');
   const c=$('#a2nclr');if(c)c.onclick=()=>{s('sc_adm2_notes',[]);paintOwner();};
+  /* warnings: why payroll might not apply */
+  const warn=[];
+  if(!OWNER_KEYS)warn.push('Owner tools are locked. Payroll, promotions and new certificates will not apply until you unlock.');
+  const noek=adm.filter(a=>{const pk=Object.keys(PLAYERS).find(x=>x.toLowerCase()===a.u.toLowerCase());return !(pk&&PLAYERS[pk].ek);}).map(a=>a.u);
+  if(noek.length)warn.push('Not ready for new tiers (they must open the game once while you are online): '+noek.map(esc2).join(', ')+'.');
+  const pend=g('sc_adm2_pend',[]);if(pend.length)warn.push(pend.length+' tier change(s) are waiting to be delivered: '+pend.map(x=>esc2(x.u)+' → '+x.tier).join(', ')+'.');
+  const acc=Object.values(O).filter(o=>o.status==='accepted');if(acc.length)warn.push(acc.length+' promotion(s) accepted, waiting for you to be unlocked.');
+  const oldc=adm.filter(a=>!(a.v>=2));if(oldc.length)warn.push(oldc.length+' admin(s) still have old certificates. Press UPDATE ADMIN CERTIFICATES.');
+  const noRep=adm.filter(a=>!(R[ok]||{})[a.u.toLowerCase()]).length;if(adm.length&&noRep)warn.push(noRep+' of '+adm.length+' admins have not sent a report this week.');
+  box.insertAdjacentHTML('afterbegin',warn.length?'<div class="a2warnbox"><b>⚠ PAYROLL CHECK</b>'+warn.map(w=>'<div>• '+w+'</div>').join('')+'</div>':'<div class="a2okbox">✔ Payroll check: everything looks ready.</div>');
+  const row=box.querySelector('.orow');
+  if(row&&!$('#a2sim')){row.insertAdjacentHTML('beforeend','<button class="btn sm gold" id="a2sim">SIMULATE A PAYDAY (fake data)</button>');
+    $('#a2sim').onclick=()=>{
+      const Z=zero,mk=(o)=>Object.assign(Z(),o);
+      const F=[['Ava (busy helper)',3,mk({days:6,notes:3,wr:2})],['Ben (does nothing)',4,Z()],['Cat (abuser)',7,mk({days:3,selfSub:40,selfCoin:6,evBad:6,spam:8,glob:12})],['Dan (solid manager)',7,mk({days:5,welc:4,evGood:3,kinds:3,notes:2,glob:5})],['Eli (new this week, idle)',2,Z(),1],['Fay (top overseer)',9,mk({days:6,welc:5,evGood:4,kinds:4,notes:2,glob:6})],['Gus (tier 1, idle)',1,Z()],['Hal (spammer)',6,mk({days:5,welc:3,evGood:2,kinds:2,notes:1,glob:50,spam:6,dup:3})]];
+      const rows=F.map(x=>{const sc=score(x[2],x[1]),v=verdict(sc,!!x[3],false),to=target(x[1],v),out=to===x[1]?'stays':(x[1]<5&&to>=5?'gets an OFFER (stay at '+x[1]+' or take '+to+')':'moves');return '<tr><td>'+esc2(x[0])+'</td><td>'+x[1]+'</td><td>'+sc.m+'/'+sc.ab+'</td><td>'+esc2(VTXT[v])+'</td><td>'+to+' ('+out+')</td></tr>';}).join('');
+      bigModal('<h3>SIMULATED PAYDAY</h3><div class="a2body"><div class="small">Fake admins only. Nothing is sent or changed.</div><table class="a2tbl"><tr><th>ADMIN</th><th>TIER</th><th>M/A</th><th>VERDICT</th><th>NEW TIER</th></tr>'+rows+'</table></div><div class="mbtns"><button class="btn alt" onclick="closeModal()">CLOSE</button></div>');
+    };
+  }
 }
 
 /* ---------- hook renderOwner ---------- */
@@ -4073,5 +4093,655 @@ renderSpecPanel=function(){
 };
 })();
 </script>
+<script>
+/* ===== Cipher fight: team layer, report, rewards ===== */
+window.__ft=(function(){
+const P={};let on=false,isTest=false,hud=null,iv=0,st=null;
+const fresh=()=>({won:0,tasks:0,falls:0,hits:0,prog:{},res:{},cur:null});
+const me=()=>ME&&ME.username?ME.username:'me';
+function score(o){let p=0;for(const k in (o.p||{}))p+=o.p[k]||0;return (o.w||0)*100+p-(o.f||0)*3;}
+function fighters(maxAge){const now=Date.now(),a=[];for(const u in P)if(now-P[u].seen<maxAge)a.push(Object.assign({u:u},P[u]));return a;}
+function paint(){
+  if(!hud||!st)return;
+  const f=fighters(15000).filter(x=>x.u!==me()),n=f.length+1;
+  let line='';
+  if(st.cur){
+    let tot=st.cur.n;f.forEach(x=>{tot+=(x.p&&x.p[st.cur.title])||0;});
+    line='<div style="color:#8ff">TEAM '+st.cur.title+': <b>'+tot+'</b></div>';
+  }
+  hud.innerHTML='<div>⚔ <b>'+n+'</b> '+(n===1?'FIGHTER':'FIGHTERS')+' ONLINE</div>'+line;
+}
+function broadcast(){
+  if(!on||!st)return;
+  try{Net.pub('term','fpres',{fp:1,u:me(),w:st.won,f:st.falls,p:st.prog});}catch(e){}
+}
+const tr=termReceive;
+termReceive=function(d){
+  if(d&&d.fp&&typeof d.u==='string'){
+    if(d.u!==me())P[d.u]={seen:Date.now(),w:+d.w||0,f:+d.f||0,p:(d.p&&typeof d.p==='object')?d.p:{}};
+    return;
+  }
+  return tr.apply(this,arguments);
+};
+return {
+  start(t){
+    isTest=!!t;st=fresh();on=true;
+    hud=document.createElement('div');
+    hud.style.cssText='position:fixed;top:10px;left:10px;z-index:2147482000;color:#fff;font:700 13px monospace;background:#000a;border:2px solid #f0c;border-radius:8px;padding:6px 10px;pointer-events:none';
+    document.documentElement.appendChild(hud);
+    iv=setInterval(()=>{broadcast();paint();},2000);paint();
+  },
+  prog(title,label){if(!st)return;const n=parseInt(label)||0;st.cur={title:title,n:n};if(n>(st.prog[title]||0))st.prog[title]=n;},
+  won(title,ok){if(!st)return;st.tasks++;if(ok)st.won++;st.res[title]=!!ok;st.cur=null;broadcast();},
+  set(k,v){if(st)st[k]=v;},
+  stop(){on=false;clearInterval(iv);if(hud){hud.remove();hud=null;}},
+  report(test){
+    return new Promise(res=>{
+      if(!st){res();return;}
+      broadcast();
+      const mine={u:me(),w:st.won,f:st.falls,p:st.prog,seen:Date.now()};
+      const all=fighters(600000);all.push(mine);
+      all.sort((a,b)=>score(b)-score(a));
+      const rank=all.findIndex(x=>x.u===me())+1,n=all.length;
+      let coins=0,packs=0,note='';
+      if(!test&&S&&!S.cfRew){
+        coins=Math.round(giftReward()*(3+st.won*2)*(n>=5?1.5:1));
+        packs=Math.min(8,3+st.won);
+        S.coins+=coins;S.freeOpens=(S.freeOpens||0)+packs;S.cfRew=Date.now();S.cfBest=Math.max(S.cfBest||0,st.won);
+        try{save(true);updateStats();}catch(e){}
+      }else if(test)note='Test run: no rewards.';
+      else note='Reward already claimed.';
+      const top=all.slice(0,3).map((x,i)=>'<div>'+(['🥇','🥈','🥉'][i])+' '+esc(x.u)+' <small>('+x.w+'/5 tasks)</small></div>').join('');
+      const ov=document.createElement('div');
+      ov.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#000d;display:flex;align-items:center;justify-content:center;font-family:monospace;color:#fff';
+      ov.innerHTML='<div style="max-width:440px;width:92%;border:3px solid #f0c;border-radius:14px;background:#12001c;padding:18px;text-align:center"><h2 style="margin:0 0 8px;color:#ff7bea">FIGHT REPORT</h2>'+
+      '<div>Tasks cleared: <b>'+st.won+' / 5</b></div><div>Times you fell: <b>'+st.falls+'</b></div><div>Fighters in the team: <b>'+n+'</b></div>'+
+      '<div style="margin:8px 0">Your rank: <b>#'+rank+'</b> of '+n+'</div><div style="text-align:left;display:inline-block;margin-bottom:8px">'+top+'</div>'+
+      (coins?'<div style="color:#ffd23f;margin:6px 0">REWARD: +'+fmt(coins)+' coins · +'+packs+' free pack opens'+(n>=5?' (team bonus x1.5)':'')+'</div>':'<div class="small" style="color:#bbb">'+note+'</div>')+
+      '<button id="ftGo" style="margin-top:10px;font:700 16px monospace;padding:10px 18px;border-radius:10px;border:0;background:#ff7bea;cursor:pointer">CONTINUE</button></div>';
+      document.documentElement.appendChild(ov);
+      const done=()=>{ov.remove();res();};
+      ov.querySelector('#ftGo').onclick=done;setTimeout(done,30000);
+    });
+  }
+};
+})();
+</script>
+<script>
+/* ===== ADVENTURE: weekly objectives, daily boss, world boss, reward chain ===== */
+(function(){
+const TABN={trips:'Trips',garden:'Garden',fish:'Fishing',dig:'Dig',tower:'Tower'};
+const TABK=Object.keys(TABN);
+const BOSSES=[['Rock Golem','🗿'],['Sea Serpent','🐍'],['Cave Troll','🧌'],['Storm Drake','🐉'],['Giant Squid','🦑'],['Sand Scorpion','🦂'],['Ancient Rex','🦖']];
+const WORLD=[['The Kraken','🐙'],['Dread Wyrm','🐲'],['Mountain King','👹'],['Void Beast','👾']];
+const dk=()=>pbKeyOf(Date.now());
+const wkIdx=()=>Math.floor((Math.floor(Date.now()/864e5)+3)/7);   // weeks start Monday (UTC)
+const W=()=>{
+  S.adv2=S.adv2||{xp:0,lvl:0,streak:0,last:'',sweepDay:''};
+  const a=S.adv2,k=wkIdx();
+  if(!a.wk||a.wk.k!==k){
+    const r=mulberry(Math.abs(hash('advwk'+k))||1),tabs=TABK.slice().sort(()=>r()-.5);
+    const obj=[
+      {t:'any',need:40+Math.floor(r()*4)*10,label:'Do {n} adventure actions (any activity)'},
+      {t:'tab',tab:tabs[0],need:12+Math.floor(r()*3)*4,label:'Do {n} actions in '+TABN[tabs[0]]},
+      {t:'tab',tab:tabs[1],need:10+Math.floor(r()*3)*4,label:'Do {n} actions in '+TABN[tabs[1]]},
+      r()<.5?{t:'streak',need:3+Math.floor(r()*3),label:'Reach a {n}-day adventure streak'}:{t:'boss',need:3+Math.floor(r()*2),label:'Defeat {n} daily bosses'}
+    ];
+    a.wk={k:k,act:{},any:0,obj:obj,claimed:{},boss:{},wb:{dmg:0,got:0},dbWins:0};
+  }
+  return a.wk;
+};
+const dailyBoss=()=>{const a=S.adv2,b=BOSSES[Math.abs(hash('boss'+dk()))%BOSSES.length],lv=a.lvl||0;return{name:b[0],ico:b[1],hp:14+lv*2};};
+const worldBoss=()=>{const w=WORLD[wkIdx()%WORLD.length];return{name:w[0],ico:w[1],hp:160+(S.adv2.lvl||0)*8};};
+function have(o,w){
+  const a=S.adv2;
+  if(o.t==='any')return w.any;
+  if(o.t==='tab')return w.act[o.tab]||0;
+  if(o.t==='streak')return a.streak||0;
+  if(o.t==='boss')return w.dbWins||0;
+  return 0;
+}
+const CHAIN=[
+  {n:'BRONZE',need:2,col:'#cd7f32',pay:(a)=>{S.coins+=advPay(12);S.freeOpens=(S.freeOpens||0)+2;return '+coins, +2 free packs';}},
+  {n:'SILVER',need:3,col:'#b8c2cc',pay:(a)=>{S.coins+=advPay(25);S.freeOpens=(S.freeOpens||0)+4;return '+coins, +4 free packs';}},
+  {n:'GOLD',need:4,col:'#ffd23f',pay:(a)=>{S.coins+=advPay(50);S.freeOpens=(S.freeOpens||0)+6;
+    const pool=Object.keys(ITEMS).filter(k=>{const it=ITEMS[k];return it&&(it.rarity==='mystical'||it.rarity==='chroma')&&!it.hid&&!(it.pack&&it.pack.ew)&&!it.fz;});
+    let msg='+coins, +6 free packs';
+    if(pool.length){const k=pool[Math.floor(Math.random()*pool.length)];addItem(k,'n',1);msg+=', and a '+ITEMS[k].name+'!';}
+    return msg;}}
+];
+function dmg(n){
+  const w=W(),a=S.adv2;
+  w.boss.day=w.boss.day===dk()?w.boss.day:dk();
+  if(w.boss.dayKey!==dk()){w.boss.dayKey=dk();w.boss.hp=0;w.boss.dead=0;w.boss.paid=0;}
+  const b=dailyBoss();
+  if(!w.boss.dead){w.boss.hp+=n;if(w.boss.hp>=b.hp){w.boss.dead=1;w.dbWins=(w.dbWins||0)+1;}}
+  w.wb.dmg+=n;
+}
+function tick(){
+  if(!S)return;
+  const w=W(),tab=window.__advCurTab?window.__advCurTab():'hub';
+  w.any++;if(TABK.includes(tab))w.act[tab]=(w.act[tab]||0)+1;
+  dmg(1+(Math.random()<.1?2:0));
+}
+const ob=window.__advBoost;
+window.__advBoost=function(v){const r=ob?ob.apply(this,arguments):v;try{tick();}catch(e){}return r;};
+function claimDaily(){const w=W(),b=dailyBoss();if(!w.boss.dead||w.boss.paid)return;w.boss.paid=1;const x=advPay(10);S.coins+=x;S.freeOpens=(S.freeOpens||0)+1;updateStats();save(true);sfx('win');toast('Boss defeated! +'+fmt(x)+' coins, +1 free pack','good');}
+function claimWorld(){const w=W(),b=worldBoss();if(w.wb.got||w.wb.dmg<b.hp)return;w.wb.got=1;const x=advPay(60);S.coins+=x;S.freeOpens=(S.freeOpens||0)+5;
+  const pool=Object.keys(ITEMS).filter(k=>{const it=ITEMS[k];return it&&it.rarity==='legendary'&&!it.hid&&!(it.pack&&it.pack.ew)&&!it.fz;});
+  let m='';if(pool.length){const k=pool[Math.floor(Math.random()*pool.length)];addItem(k,'n',1);m=' + '+ITEMS[k].name;}
+  updateStats();save(true);sfx('win');confetti(['#ffd23f','#ff5a5f','#35c75a'],120);toast('WORLD BOSS DOWN! +'+fmt(x)+' coins, +5 free packs'+m,'good');}
+function claimChain(i){const w=W();const done=w.obj.filter(o=>have(o,w)>=o.need).length,c=CHAIN[i];if(w.claimed[i]||done<c.need)return;if(i>0&&!w.claimed[i-1])return;w.claimed[i]=1;const m=c.pay(S.adv2);updateStats();save(true);sfx('win');toast(c.n+' chest: '+m,'good');}
+function draw(){
+  const el=document.getElementById('advWeek');if(!el||!S)return;
+  const w=W(),db=dailyBoss(),wb=worldBoss();
+  if(w.boss.dayKey!==dk()){w.boss.dayKey=dk();w.boss.hp=0;w.boss.dead=0;w.boss.paid=0;}
+  const done=w.obj.filter(o=>have(o,w)>=o.need).length;
+  const bar=(p,c)=>'<div class="hubbar" style="min-width:0"><b style="width:'+Math.min(100,Math.round(p*100))+'%;'+(c?'background:'+c:'')+'"></b></div>';
+  const objs=w.obj.map(o=>{const h=Math.min(have(o,w),o.need);return '<div style="margin:6px 0"><div style="display:flex;justify-content:space-between;font-size:13px"><span>'+(h>=o.need?'✅ ':'⬜ ')+o.label.replace('{n}',o.need)+'</span><b>'+h+'/'+o.need+'</b></div>'+bar(h/o.need)+'</div>';}).join('');
+  const chain=CHAIN.map((c,i)=>{const ok=done>=c.need&&(i===0||w.claimed[i-1]);return '<button class="btn sm '+(w.claimed[i]?'alt':ok?'gold':'')+'" data-ch="'+i+'" '+(w.claimed[i]||!ok?'disabled':'')+' style="border-color:'+c.col+'">'+c.n+' CHEST ('+c.need+' goals)'+(w.claimed[i]?' ✓':'')+'</button>';}).join(' ');
+  const dHp=Math.max(0,db.hp-w.boss.hp),wHp=Math.max(0,wb.hp-w.wb.dmg);
+  el.innerHTML='<h3>⚔️ WEEKLY CHALLENGE</h3><div class="small">New goals every Monday. Every adventure action also hurts the bosses below.</div>'+objs+
+  '<div class="orow" style="margin:8px 0;flex-wrap:wrap">'+chain+'</div>'+
+  '<div class="hubg" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">'+
+  '<div class="hubc" style="cursor:default"><div style="font-size:34px">'+db.ico+'</div><b>DAILY BOSS: '+db.name+'</b>'+bar(1-dHp/db.hp,'linear-gradient(90deg,#e74c3c,#ff9f43)')+'<div class="st">'+(w.boss.dead?'Defeated!':dHp+' HP left')+'</div>'+(w.boss.dead&&!w.boss.paid?'<button class="btn sm gold" id="dbClaim">CLAIM REWARD</button>':w.boss.paid?'<div class="st">Reward claimed ✓</div>':'')+'</div>'+
+  '<div class="hubc" style="cursor:default"><div style="font-size:34px">'+wb.ico+'</div><b>WORLD BOSS: '+wb.name+'</b>'+bar(1-wHp/wb.hp,'linear-gradient(90deg,#8e44ad,#e84393)')+'<div class="st">'+(wHp?wHp+' HP left this week':'Defeated!')+'</div>'+(!wHp&&!w.wb.got?'<button class="btn sm gold" id="wbClaim">CLAIM BIG REWARD</button>':w.wb.got?'<div class="st">Reward claimed ✓</div>':'')+'</div></div>';
+  el.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{claimChain(+b.dataset.ch);draw();});
+  const d1=el.querySelector('#dbClaim');if(d1)d1.onclick=()=>{claimDaily();draw();};
+  const w1=el.querySelector('#wbClaim');if(w1)w1.onclick=()=>{claimWorld();draw();};
+}
+function mount(){
+  const hub=document.getElementById('advHub');if(!hub||document.getElementById('advWeek'))return;
+  const p=document.createElement('div');p.id='advWeek';p.className='panel';p.style.cssText='margin-top:10px;border:3px solid #1f6a43';
+  const top=hub.querySelector('#advHubTop');top?top.after(p):hub.prepend(p);
+  draw();
+  const iv=setInterval(()=>{if(!document.getElementById('advWeek')){clearInterval(iv);return;}draw();},1500);
+}
+const ra=renderAdventures;
+renderAdventures=function(){ra.apply(this,arguments);let n=0;const t=setInterval(()=>{mount();if(document.getElementById('advWeek')||n++>20)clearInterval(t);},150);};
+/* which adventure tab is open (the hub add-on keeps this private, so read the highlighted button) */
+window.__advCurTab=()=>{const b=document.querySelector('.advbar2 button.on');return b?b.dataset.k:'hub';};
+})();
+</script>
+<script>
+/* ===== TRADE 2: value guide, history, wishlist ===== */
+(function(){
+const BASE={common:1,rare:4,epic:15,legendary:60,supreme:250,chroma:1500,mystical:8000,omega:60000,elite:300000,hidden:20000,infinite:500000};
+const VM={dia:8,shiny:3};
+function valOf(k){
+  const [id,v]=splitInv(k),it=ITEMS[id];if(!it)return 0;
+  let b=BASE[it.rarity];if(b==null){const i=RAR_ORDER.indexOf(it.rarity);b=Math.pow(4,Math.max(0,i));}
+  return b*(v==='n'?1:(VM[v]||2));
+}
+const sumV=o=>Object.keys(o||{}).reduce((s,k)=>s+valOf(k)*(o[k]||0),0);
+const f=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(1)+'K':String(Math.round(n));
+/* wishlist state shared by other players */
+const WL={};
+const tr=termReceive;
+termReceive=function(d){
+  if(d&&d.wl&&typeof d.u==='string'&&Array.isArray(d.items)){
+    if(ME&&d.u!==ME.username)WL[d.u]={items:d.items.filter(x=>typeof x==='string').slice(0,8),seen:Date.now()};
+    return;
+  }
+  return tr.apply(this,arguments);
+};
+const myWish=()=>{S.wish=Array.isArray(S.wish)?S.wish:[];return S.wish;};
+function bcast(){try{if(ME&&S&&myWish().length)Net.pub('term','wl',{wl:1,u:ME.username,items:myWish()});}catch(e){}}
+setInterval(bcast,40000);
+/* value bar + wishlist stars inside the trade window */
+const td=tDraw;
+tDraw=function(){
+  td.apply(this,arguments);
+  try{
+    if(!TR)return;
+    const g=sumV(TR.mine),r=sumV(TR.theirs);
+    let bar=document.getElementById('tVal');
+    if(!bar){bar=document.createElement('div');bar.id='tVal';bar.style.cssText='text-align:center;font-size:13px;padding:6px;margin:6px 0;border-radius:8px;background:#0001';const tb=document.querySelector('#trade .tbar');tb&&tb.before(bar);}
+    let verdict='Add subs to see how fair the trade is.',col='#666';
+    if(g||r){
+      if(g&&r){const q=g/r;if(q>2.5){verdict='⚠ You are giving MUCH more than you get';col='#c0392b';}else if(q>1.4){verdict='You are giving a bit more';col='#d68910';}else if(q<0.4){verdict='🎁 They are giving MUCH more (be fair!)';col='#2874a6';}else if(q<0.7){verdict='They are giving a bit more';col='#2874a6';}else{verdict='✔ Looks fair';col='#1e8449';}}
+      else verdict=g?'⚠ You are giving a gift (nothing back)':'🎁 They are giving you a gift';
+    }
+    bar.innerHTML='You give <b>≈'+f(g)+'</b> · You get <b>≈'+f(r)+'</b><br><span style="color:'+col+'"><b>'+verdict+'</b></span> <small style="opacity:.6">(rough value guide)</small>';
+    const w=(WL[TR.u]&&Date.now()-WL[TR.u].seen<10*60000)?WL[TR.u].items:[];
+    if(w.length)document.querySelectorAll('#trade [data-add]').forEach(b=>{const id=splitInv(b.dataset.add)[0];if(w.includes(id)&&!b.querySelector('.tw')){b.insertAdjacentHTML('afterbegin','<i class="tw" title="'+esc(TR.u)+' wants this" style="font-style:normal;position:absolute;top:0;right:2px">★</i>');b.style.position='relative';}});
+  }catch(e){console.error('trade2',e);}
+};
+/* history */
+const ta=tApply;
+tApply=function(){
+  let rec=null;
+  try{rec={u:TR.u,gave:Object.keys(TR.mine).map(k=>tName(k)+' x'+TR.mine[k]),got:Object.keys(TR.theirs).map(k=>tName(k)+' x'+TR.theirs[k]),ts:Date.now(),gv:sumV(TR.mine),rv:sumV(TR.theirs)};}catch(e){}
+  const r=ta.apply(this,arguments);
+  try{if(rec){S.trh=Array.isArray(S.trh)?S.trh:[];S.trh.unshift(rec);S.trh.length=Math.min(S.trh.length,25);save(true);}}catch(e){}
+  return r;
+};
+/* trade page extras */
+const rt=renderTrade;
+renderTrade=function(){
+  const q=document.getElementById('twQ');
+  if(q&&(document.activeElement===q||q.value))return;
+  rt.apply(this,arguments);
+  try{paint();}catch(e){console.error('trade2 page',e);}
+};
+function paint(){
+  const pg=document.getElementById('page');if(!pg||cur!=='trade')return;
+  const wish=myWish();
+  const wanted=[];
+  Object.keys(WL).forEach(u=>{if(Date.now()-WL[u].seen>10*60000)return;WL[u].items.forEach(id=>{const have=Object.keys(S.inv||{}).filter(k=>splitInv(k)[0]===id).reduce((s,k)=>s+S.inv[k],0);if(have>0&&ITEMS[id])wanted.push({u:u,id:id,have:have});});});
+  wanted.sort((a,b)=>b.have-a.have);
+  const mine=wish.map(id=>ITEMS[id]?'<span class="rtag" style="background:#6c5ce7;margin:2px">'+esc(ITEMS[id].name)+' <a href="#" data-twx="'+esc(id)+'" style="color:#fff">✕</a></span>':'').join('')||'<span class="small">Nothing yet. Search a sub below.</span>';
+  const hist=(S.trh||[]).slice(0,8).map(h=>'<div class="a2note" style="border-bottom:1px dashed #ccc;padding:4px 0;font-size:13px"><b>'+esc(h.u)+'</b> · '+new Date(h.ts).toLocaleDateString()+'<br>You gave: '+esc(h.gave.join(', ')||'nothing')+'<br>You got: '+esc(h.got.join(', ')||'nothing')+'</div>').join('')||'<div class="small">No trades yet.</div>';
+  const html='<div class="panel" id="twBox" style="margin-top:12px"><h3>⭐ WISHLIST</h3><div class="small">Players you trade with see a ★ on subs you want. Others online see your wishlist too (up to 8).</div><div style="margin:6px 0">'+mine+'</div>'+
+  '<div class="orow"><input id="twQ" placeholder="Search a sub to add..." maxlength="30" style="flex:1"></div><div id="twRes" class="orow" style="flex-wrap:wrap"></div></div>'+
+  '<div class="panel" style="margin-top:12px"><h3>WHO WANTS WHAT YOU HAVE</h3>'+(wanted.length?wanted.slice(0,10).map(x=>'<div class="trow">'+esc(x.u)+' wants <b>'+esc(ITEMS[x.id].name)+'</b> <small>(you have '+x.have+')</small> <button class="btn sm green" data-twt="'+esc(x.u)+'">TRADE</button></div>').join(''):'<div class="small">Nobody online wants something you have right now.</div>')+'</div>'+
+  '<div class="panel" style="margin-top:12px"><h3>TRADE HISTORY</h3>'+hist+'</div>';
+  pg.insertAdjacentHTML('beforeend',html);
+  pg.querySelectorAll('[data-twx]').forEach(a=>a.onclick=e=>{e.preventDefault();S.wish=myWish().filter(x=>x!==a.dataset.twx);save(true);bcast();renderTradeNow();});
+  pg.querySelectorAll('[data-twt]').forEach(b=>b.onclick=()=>tInvite(b.dataset.twt));
+  const q=pg.querySelector('#twQ'),res=pg.querySelector('#twRes');
+  q.oninput=()=>{
+    const s=q.value.trim().toLowerCase();if(s.length<2){res.innerHTML='';return;}
+    const hits=Object.keys(ITEMS).filter(k=>{const it=ITEMS[k];return it&&!it.fz&&it.name.toLowerCase().includes(s);}).slice(0,10);
+    res.innerHTML=hits.map(k=>'<button class="btn sm" data-twa="'+esc(k)+'">+ '+esc(ITEMS[k].name)+'</button>').join('')||'<span class="small">No match.</span>';
+    res.querySelectorAll('[data-twa]').forEach(b=>b.onclick=()=>{const w=myWish();if(!w.includes(b.dataset.twa)&&w.length<8)w.push(b.dataset.twa);save(true);bcast();q.value='';renderTradeNow();});
+  };
+}
+function renderTradeNow(){const q=document.getElementById('twQ');if(q)q.value='';renderTrade();}
+})();
+</script>
+<script>
+/* ===== OWNER: admin week view + undo ===== */
+(function(){
+const esc3=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function undo(id){
+  const b=document.querySelector('[data-rv="'+id+'"]');
+  if(!b){toast('That event can not be undone (or it is already undone).','bad');return false;}
+  b.click();return true;
+}
+function paintView(){
+  if(!isOwner()||ADMVIEW)return;
+  const host=document.getElementById('a2own');if(!host||document.getElementById('a2view'))return;
+  const now=Date.now(),wk=now-7*864e5;
+  const log=(typeof ADMLOG!=='undefined'?ADMLOG:[]).filter(x=>x.ts>=wk);
+  const by={};
+  log.forEach(x=>{const k=String(x.by||'?');(by[k]=by[k]||[]).push(x);});
+  const names=Object.keys(by);
+  const rows=names.map(n=>{
+    const ev=by[n],types={};ev.forEach(e=>{types[e.type]=(types[e.type]||0)+1;});
+    const last=ev.find(e=>!e.rev&&document.querySelector('[data-rv="'+e.id+'"]'));
+    const flag=ev.length>25?' <span class="rtag" style="background:#c0392b">VERY ACTIVE</span>':'';
+    return '<tr><td><b>'+esc3(n)+'</b>'+flag+'</td><td>'+ev.length+'</td><td>'+Object.keys(types).map(k=>esc3(k)+' x'+types[k]).join(', ')+'</td><td>'+(last?'<button class="btn sm red" data-a3u="'+esc3(last.id)+'">UNDO LATEST</button>':'')+'</td></tr>';
+  }).join('')||'<tr><td colspan="4">No admin events to everyone in the last 7 days.</td></tr>';
+  const newest=log.find(e=>!e.rev&&document.querySelector('[data-rv="'+e.id+'"]'));
+  const html='<div class="panel osec own" id="a2view" style="border:3px solid #ffd400"><h3>ADMIN ACTIVITY (LAST 7 DAYS)</h3>'+
+  '<div class="orow" style="margin-bottom:6px"><button class="btn sm red" id="a3last"'+(newest?'':' disabled')+'>UNDO THE LAST EVENT BY ANY ADMIN</button></div>'+
+  '<table class="a2tbl"><tr><th>ADMIN</th><th>EVENTS</th><th>WHAT</th><th></th></tr>'+rows+'</table>'+
+  '<div class="small">Shows events sent to everyone. Direct messages and self-gifts are in each admin\'s weekly report above. Only events that can be reversed show an undo button.</div></div>';
+  host.insertAdjacentHTML('afterend',html);
+  const l=document.getElementById('a3last');if(l&&newest)l.onclick=()=>{undo(newest.id);setTimeout(()=>{const v=document.getElementById('a2view');if(v)v.remove();paintView();},100);};
+  document.querySelectorAll('[data-a3u]').forEach(b=>b.onclick=()=>{undo(b.dataset.a3u);setTimeout(()=>{const v=document.getElementById('a2view');if(v)v.remove();paintView();},100);});
+}
+const rr=renderOwner;
+renderOwner=function(){rr.apply(this,arguments);try{paintView();}catch(e){console.error('adm view',e);}};
+})();
+</script>
+<script>
+/* ===== WORLD BOSS DAMAGE BOARD + WEEKLY TITLES ===== */
+(function(){
+const BD={};
+const TITLES=[['🥇','World Breaker'],['🥈','Beast Slayer'],['🥉','Monster Hunter']];
+const wk=()=>(S&&S.adv2&&S.adv2.wk)?S.adv2.wk.k:0;
+const mine=()=>(S&&S.adv2&&S.adv2.wk&&S.adv2.wk.wb)?(+S.adv2.wk.wb.dmg||0):0;
+const me=()=>ME&&ME.username?ME.username:'';
+const tr=termReceive;
+termReceive=function(d){
+  if(d&&d.bd&&typeof d.u==='string'&&d.u!==me()&&+d.k===wk()){BD[d.u]={d:Math.min(5000,Math.max(0,Math.floor(+d.d||0))),seen:Date.now()};return;}
+  if(d&&d.bd)return;
+  return tr.apply(this,arguments);
+};
+function snap(){
+  const k=wk();if(!k||!ME)return;
+  const m={};Object.keys(BD).forEach(u=>{m[u]=BD[u].d;});m[me()]=mine();
+  try{lsSet('sc_bd_'+k,m);lsSet('sc_bd_'+(k-2),null);}catch(e){}
+  return m;
+}
+function bcast(){try{const k=wk();if(!ME||!S||!k||!mine())return;snap();Net.pub('term','bd',{bd:1,u:me(),k:k,d:mine()});}catch(e){}}
+setInterval(bcast,45000);
+function title(){
+  try{
+    if(!S||!S.adv2||!S.adv2.wk)return null;const k=wk();
+    if(S.adv2.titleChecked!==k){
+      S.adv2.titleChecked=k;
+      let prev=null;try{prev=lsGet('sc_bd_'+(k-1),null);}catch(e){}
+      if(prev&&prev[me()]>=20){
+        const r=Object.keys(prev).sort((a,b)=>prev[b]-prev[a]).indexOf(me())+1;
+        if(r>=1&&r<=3)S.adv2.title={k:k,r:r};
+      }
+      save(true);
+    }
+    const t=S.adv2.title;return t&&t.k===k?t:null;
+  }catch(e){return null;}
+}
+function paint(){
+  const w=document.getElementById('advWeek');if(!w||!S)return;
+  let el=document.getElementById('advBoard');
+  if(!el){el=document.createElement('div');el.id='advBoard';el.className='panel';el.style.cssText='margin-top:10px;border:3px solid #8e44ad';w.after(el);}
+  const m=snap()||{},list=Object.keys(m).filter(u=>m[u]>0).sort((a,b)=>m[b]-m[a]).slice(0,10);
+  const t=title();
+  const rows=list.map((u,i)=>'<div class="trow" style="display:flex;gap:8px;'+(u===me()?'font-weight:700;background:#8e44ad22;border-radius:6px;padding:2px 4px':'')+'"><span style="width:28px">'+(TITLES[i]?TITLES[i][0]:'#'+(i+1))+'</span><span style="flex:1">'+esc(u)+'</span><b>'+m[u]+' dmg</b></div>').join('')||'<div class="small">No damage yet this week. Play any adventure to hit the world boss.</div>';
+  el.innerHTML='<h3>🏆 WORLD BOSS DAMAGE (THIS WEEK)</h3><div class="small">Players who are online show up here. At the end of the week the top 3 you can see earn a title for the next week.</div>'+
+  (t?'<div style="margin:6px 0;padding:6px;border-radius:8px;background:#ffd23f55"><b>Your title: '+TITLES[t.r-1][0]+' '+TITLES[t.r-1][1]+'</b> (earned last week)</div>':'')+rows;
+}
+setInterval(()=>{try{paint();}catch(e){}},2000);
+})();
+</script>
+<script>
+/* ===== NOTIFICATIONS (10 kinds), owner sender, picture recovery ===== */
+(function(){
+const W=window;
+const esc4=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const me=()=>(typeof ME!=='undefined'&&ME&&ME.username)||'';
+const TYPES=[
+ ['daily','Daily reward is ready','Your daily coins are waiting.'],
+ ['streak','Daily streak about to break','Evening reminder if you have not claimed yet.'],
+ ['trade','Trade invites','When someone wants to trade with you.'],
+ ['friend','Friend requests','When someone sends you a friend request.'],
+ ['battle','Battle invites','When a friend invites you to a battle.'],
+ ['mention','Chat mentions','When someone types your name in chat.'],
+ ['gift','Gifts and free packs','Coins, subs or free opens from the owner or an admin.'],
+ ['event','Events','Frenzy, sales, parties, luck and click power for everyone.'],
+ ['boss','New daily boss','A fresh boss and goals each day.'],
+ ['owner','Messages from the owner','Announcements sent by the owner.']
+];
+const key=()=>'sc_ntf_'+me().toLowerCase();
+const cfg=()=>{try{const c=JSON.parse(localStorage.getItem(key())||'{}');c.on=c.on||{};c.log=c.log||[];c.seen=c.seen||[];return c;}catch(e){return {on:{},log:[],seen:[]};}};
+const put=c=>{try{c.log=c.log.slice(0,15);c.seen=c.seen.slice(-60);localStorage.setItem(key(),JSON.stringify(c));}catch(e){}};
+const enabled=(c,t)=>c.on[t]!==false;
+const canSys=()=>typeof Notification!=='undefined'&&Notification.permission==='granted';
+const away=()=>document.hidden||!document.hasFocus();
+
+function notify(type,title,body,opts){
+  opts=opts||{};
+  if(!me())return false;
+  const c=cfg();
+  if(!enabled(c,type)&&!opts.force)return false;
+  c.log.unshift({t:type,a:title,b:body,ts:Date.now()});put(c);
+  let shown=false;
+  if(canSys()&&(away()||opts.force)){
+    try{const n=new Notification(title,{body:body,tag:'sc-'+type,renotify:false});n.onclick=()=>{try{W.focus();n.close();}catch(e){}};shown=true;}catch(e){}
+  }
+  if(!shown||!away()){ if(opts.toast!==false&&!away()) try{toast(title+(body?' - '+body:''),'good');}catch(e){} }
+  return true;
+}
+W.__notify=notify;
+
+/* ---- hooks ---- */
+const t0=toast;
+toast=W.toast=function(m,k){
+  try{ if(typeof m==='string'&&/sent you a friend request/.test(m)) notify('friend','Friend request',m,{toast:false}); }catch(e){}
+  return t0.apply(this,arguments);
+};
+const aa=applyAdmin;
+applyAdmin=function(m){
+  if(m&&m.type==='ntf'){ try{ownerNtf(m);}catch(e){console.error(e);} return; }
+  const r=aa.apply(this,arguments);
+  try{
+    const p=(m&&m.p)||{},who=m&&m.by?'An admin':'The owner';
+    switch(m&&m.type){
+      case 'coins': if(+p.n>0)notify('gift','Gift received',who+' gave you '+fmt(p.n)+' coins!',{toast:false});break;
+      case 'freepack': notify('gift','Free packs',who+' gave everyone free pack opens!',{toast:false});break;
+      case 'mgift': notify('gift','Mystery gift','A gift just landed in your account!',{toast:false});break;
+      case 'sub': notify('gift','Sub gift',who+' sent you a sub!',{toast:false});break;
+      case 'frenzyall': notify('event','FRENZY!','Clicks are worth x7 for a few minutes.',{toast:false});break;
+      case 'clickx': notify('event','Click power x'+(+p.x||2),'Bonus click power is live right now.',{toast:false});break;
+      case 'luck': notify('event','Luck boost','Pack luck is boosted for a while.',{toast:false});break;
+      case 'goldrain': notify('event','Gold rain','Gold is raining. Open the game!',{toast:false});break;
+      case 'sale': notify('event','SALE: '+(+p.pct||0)+'% off','Shop prices just dropped.',{toast:false});break;
+      case 'party': notify('event','PARTY!','A party event just started.',{toast:false});break;
+      case 'banner': if(p.text)notify('event','Announcement',String(p.text).slice(0,100),{toast:false});break;
+    }
+  }catch(e){}
+  return r;
+};
+const oc=onChat;
+onChat=function(e){
+  const r=oc.apply(this,arguments);
+  try{
+    const d=e&&e.data,n=me();
+    if(d&&n.length>=3&&d.u!==n&&typeof d.t==='string'&&Date.now()-(d.ts||0)<60000){
+      const re=new RegExp('(^|[^a-z0-9_])@?'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'([^a-z0-9_]|$)','i');
+      if(re.test(d.t))notify('mention',d.u+' mentioned you',d.t.slice(0,90),{toast:false});
+    }
+  }catch(x){}
+  return r;
+};
+
+/* trade + battle invite modals */
+const seenEl=new WeakSet();
+setInterval(()=>{
+  try{
+    if(!me())return;
+    const a=document.getElementById('trinv');
+    if(a&&!seenEl.has(a)){seenEl.add(a);const b=a.querySelector('b');notify('trade','Trade invite',(b?b.textContent:'Someone')+' wants to trade with you!',{toast:false});}
+    const v=document.getElementById('invm');
+    if(v&&!seenEl.has(v)){seenEl.add(v);const b=v.querySelector('b');notify('battle','Battle invite',(b?b.textContent:'A friend')+' invited you to a battle!',{toast:false});}
+  }catch(e){}
+},1000);
+
+/* timers: daily, streak, boss */
+const dayKey=()=>new Date().toDateString();
+function tick(){
+  try{
+    if(!me()||typeof S==='undefined'||!S)return;
+    const c=cfg(),d=dayKey();
+    if(typeof dailyInfo==='function'){
+      const di=dailyInfo();
+      if(di.can&&c.dN!==d){c.dN=d;put(c);notify('daily','Daily reward ready','Claim +'+fmt(di.reward)+' coins today.');}
+      else if(di.can&&new Date().getHours()>=18&&(S.streak&&S.streak.n>=2)&&c.sN!==d){c.sN=d;put(c);notify('streak','Your '+S.streak.n+'-day streak is at risk','Claim your daily reward before midnight.');}
+    }
+    if(c.bN!==d){const first=!c.bN;c.bN=d;put(c);if(!first)notify('boss','New daily boss','Fresh boss and goals are waiting in Adventures.');}
+  }catch(e){}
+}
+setInterval(tick,30000);setTimeout(tick,9000);
+
+/* ---- owner notification arrives ---- */
+function ownerNtf(m){
+  const p=m.p||{};
+  if(+p.exp&&Date.now()>+p.exp)return;
+  const c=cfg();
+  if(p.nid&&c.seen.includes(p.nid))return;
+  if(p.nid){c.seen.push(p.nid);put(c);}
+  const t=String(p.t||'Message from the owner').slice(0,60),b=String(p.m||'').slice(0,160);
+  notify('owner',t,b,{toast:false});
+  try{toast('📣 '+t+(b?' - '+b:''),'good');}catch(e){}
+}
+
+/* ---- permission prompt ---- */
+const askKey=()=>'sc_ntfask_'+me().toLowerCase();
+let loginT=0,lastUser='';
+function maybeAsk(){
+  try{
+    const u=me();
+    if(!u){loginT=0;lastUser='';return;}
+    if(u!==lastUser){lastUser=u;loginT=Date.now();}
+    if(Date.now()-loginT<8000)return;
+    if(typeof Notification==='undefined'||Notification.permission!=='default')return;
+    if(typeof ADMVIEW!=='undefined'&&ADMVIEW)return;
+    const mr=document.getElementById('modal-root');
+    if(!mr||mr.children.length||document.getElementById('ntfAsk'))return;
+    if(typeof BT!=='undefined'&&BT)return;
+    if(typeof TR!=='undefined'&&TR)return;
+    let a={};try{a=JSON.parse(localStorage.getItem(askKey())||'{}');}catch(e){}
+    if(a.t&&Date.now()-a.t<3*864e5)return;
+    const el=modal('<div class="idetail" id="ntfAsk"><h3>🔔 TURN ON NOTIFICATIONS?</h3><p style="margin:10px 0">Get a ping when your daily reward is ready, when someone trades with you or mentions you, when the owner sends news, and when events start. You can choose exactly which ones in Settings.</p><div class="mbtns"><button class="btn green" id="ntfYes">TURN ON</button><button class="btn alt" id="ntfNo">NOT NOW</button></div><div class="small" style="margin-top:8px">Your browser will ask you to confirm. Pings show while the game is open in a tab.</div></div>');
+    const stamp=()=>{try{localStorage.setItem(askKey(),JSON.stringify({t:Date.now()}));}catch(e){}};
+    stamp();
+    el.querySelector('#ntfNo').onclick=()=>{stamp();closeModal();};
+    el.querySelector('#ntfYes').onclick=()=>{
+      stamp();closeModal();
+      Notification.requestPermission().then(r=>{
+        if(r==='granted'){notify('owner','Notifications are on!','You will get pings for the things you picked in Settings.',{force:true});}
+        else toast('Notifications stay off. You can change this in your browser settings.');
+      }).catch(()=>{});
+    };
+  }catch(e){}
+}
+setInterval(maybeAsk,3000);
+
+/* ---- settings panel ---- */
+const rs=renderSettings;
+renderSettings=function(){
+  rs.apply(this,arguments);
+  try{
+    if(!me())return;
+    const page=document.getElementById('page');if(!page||document.getElementById('ntfPanel'))return;
+    const c=cfg();
+    const perm=typeof Notification==='undefined'?'not supported here':Notification.permission==='granted'?'ON':Notification.permission==='denied'?'blocked in your browser':'off';
+    page.insertAdjacentHTML('beforeend','<div class="panel osec" id="ntfPanel"><h3>🔔 NOTIFICATIONS</h3><div class="small">Browser pings: <b>'+perm+'</b>. They show while the game is open in a tab.</div>'+
+      '<div class="orow" style="margin:6px 0"><button class="btn sm green" id="ntfEn">TURN ON PINGS</button><button class="btn sm alt" id="ntfTest">SEND A TEST</button></div>'+
+      TYPES.map(t=>'<div class="setrow"><label><b>'+esc4(t[1])+'</b><br><span class="small">'+esc4(t[2])+'</span></label><span class="sw"><input type="checkbox" data-nt="'+t[0]+'" '+(enabled(c,t[0])?'checked':'')+'><i></i></span></div>').join('')+
+      '<h4 style="margin-top:8px">RECENT</h4><div class="small" id="ntfLog">'+(c.log.slice(0,6).map(l=>'• <b>'+esc4(l.a)+'</b> '+esc4(l.b||'')).join('<br>')||'Nothing yet.')+'</div></div>');
+    document.querySelectorAll('[data-nt]').forEach(i=>i.onchange=()=>{const k=cfg();k.on[i.dataset.nt]=i.checked;put(k);});
+    document.getElementById('ntfEn').onclick=()=>{
+      if(typeof Notification==='undefined')return toast('This browser does not support notifications.','bad');
+      if(Notification.permission==='denied')return toast('Notifications are blocked. Allow them in your browser site settings.','bad');
+      Notification.requestPermission().then(r=>{toast(r==='granted'?'Notifications are on!':'Notifications stay off.',r==='granted'?'good':'bad');if(cur==='settings')renderSettings();});
+    };
+    document.getElementById('ntfTest').onclick=()=>{notify('owner','Test notification','It works! This is what a ping looks like.',{force:true});};
+  }catch(e){console.error('ntf settings',e);}
+};
+
+/* ---- owner: send notifications ---- */
+async function sendNtf(aud,who,t,m){
+  const p={nid:uid(),t:t,m:m,exp:Date.now()+3*864e5};
+  if(aud==='one'){const r=adminSend(who,'ntf',p);return r==='blocked'?0:1;}
+  if(aud==='online'){adminSend('*','ntf',Object.assign({},p,{exp:Date.now()+3*60000}));return 1;}
+  const names=Object.keys(PLAYERS||{}).filter(u=>u&&u.toLowerCase()!==me().toLowerCase()&&!(typeof isBanned==='function'&&isBanned(u)));
+  let n=0;
+  for(const u of names){adminSend(u,'ntf',p);n++;await new Promise(r=>setTimeout(r,60));}
+  adminSend('*','ntf',Object.assign({},p,{exp:Date.now()+3*60000}));
+  return n;
+}
+function ownerPanel(){
+  if(typeof isOwner!=='function'||!isOwner()||(typeof ADMVIEW!=='undefined'&&ADMVIEW))return;
+  if(document.getElementById('ntfOwn'))return;
+  const anchor=document.getElementById('o_spec');if(!anchor)return;
+  const host=anchor.closest('.osec')||anchor.parentNode;
+  const names=Object.keys(PLAYERS||{}).sort();
+  host.insertAdjacentHTML('beforebegin','<div class="panel osec own" id="ntfOwn" style="border:3px solid #ff9f1a"><h3>🔔 SEND A NOTIFICATION</h3>'+
+    '<div class="orow" style="flex-wrap:wrap;gap:6px"><input id="ntfT" maxlength="60" placeholder="Title (e.g. Big event tonight!)" style="flex:1;min-width:200px"><select id="ntfA"><option value="all">Everyone (offline players get it when they log in)</option><option value="online">Only people online now</option><option value="one">One player</option></select><input id="ntfW" list="ntfL" placeholder="player name" style="display:none;width:140px"><datalist id="ntfL">'+names.map(n=>'<option value="'+esc4(n)+'">').join('')+'</datalist></div>'+
+    '<div class="orow" style="margin-top:6px"><input id="ntfM" maxlength="160" placeholder="Message (max 160 characters)" style="flex:1"></div>'+
+    '<div class="orow" style="margin-top:6px"><button class="btn sm green" id="ntfSend">SEND</button><button class="btn sm alt" id="ntfMe">SEND TO ME ONLY (TEST)</button></div>'+
+    '<div class="small" id="ntfRes">Players see it as an in-game message and, if they turned pings on, a browser notification. Offline players get it for 3 days after they next come online while you are online and unlocked.</div></div>');
+  const a=document.getElementById('ntfA'),w=document.getElementById('ntfW'),res=document.getElementById('ntfRes');
+  a.onchange=()=>{w.style.display=a.value==='one'?'':'none';};
+  document.getElementById('ntfMe').onclick=()=>{
+    const t=document.getElementById('ntfT').value.trim()||'Test',m=document.getElementById('ntfM').value.trim();
+    ownerNtf({type:'ntf',p:{nid:uid(),t:t,m:m,exp:Date.now()+6e4}});
+  };
+  document.getElementById('ntfSend').onclick=async()=>{
+    const t=document.getElementById('ntfT').value.trim(),m=document.getElementById('ntfM').value.trim();
+    if(!t)return toast('Write a title first.','bad');
+    if(a.value==='one'&&!w.value.trim())return toast('Type the player name.','bad');
+    if(a.value==='one'&&!(PLAYERS||{})[w.value.trim()])return toast('No player with that name.','bad');
+    if(!confirm('Send this to '+(a.value==='all'?'EVERYONE':a.value==='online'?'everyone online':w.value.trim())+'?'))return;
+    const b=document.getElementById('ntfSend');b.disabled=true;
+    try{const n=await sendNtf(a.value,w.value.trim(),t,m);res.textContent='Sent'+(n>1?' to '+n+' players':'')+'. '+new Date().toLocaleTimeString();toast('Notification sent.','good');
+      document.getElementById('ntfT').value='';document.getElementById('ntfM').value='';}catch(e){res.textContent='Could not send: '+e;}
+    b.disabled=false;
+  };
+}
+const ro=renderOwner;
+renderOwner=function(){ro.apply(this,arguments);try{ownerPanel();recoveryPanel();}catch(e){console.error('ntf owner',e);}};
+
+/* ---- picture backup + recovery ---- */
+const DB='sc_pic_backup';
+const idb=()=>new Promise((res,rej)=>{try{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);}catch(e){rej(e);}});
+const idbPut=async(k,v)=>{const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error);});};
+const idbGet=async k=>{const d=await idb();return new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);});};
+let lastSig='';
+async function backupNow(){
+  try{
+    if(typeof SPEC==='undefined'||!SPEC)return;
+    const ks=Object.keys(SPEC);if(!ks.length)return;
+    const sig=ks.length+':'+ks.map(k=>SPEC[k].ver||0).join(',');
+    if(sig===lastSig)return;
+    const old=(await idbGet('spec'))||{};
+    const merged=Object.assign({},old.spec||{});
+    ks.forEach(k=>{const a=merged[k],b=SPEC[k];if(!a||(b.ver||0)>=(a.ver||0))merged[k]=b;});
+    await idbPut('spec',{ts:Date.now(),spec:merged});
+    lastSig=sig;
+  }catch(e){}
+}
+setInterval(backupNow,20000);setTimeout(backupNow,6000);
+const okImg=s=>typeof s==='string'&&/^data:image\/(png|jpeg|webp|gif);base64,/.test(s)&&s.length<90000;
+function applyPics(list){
+  let n=0;
+  list.forEach(x=>{
+    if(!x||!x.id||!okImg(x.img)||!x.key)return;
+    const cur0=SPEC[x.id];
+    if(cur0&&cur0.img&&okImg(cur0.img))return;
+    if(setSpecial(Object.assign({},x,{ver:Math.max(Date.now(),+x.ver||0)+n})))n++;
+  });
+  if(n&&typeof announceSpecials==='function'&&isOwner())try{announceSpecials(list.map(x=>x.id));}catch(e){}
+  try{if(typeof renderSpecPanel==='function')renderSpecPanel();}catch(e){}
+  return n;
+}
+const FOUND={};
+function paintFound(){
+  const box=document.getElementById('picFound');if(!box)return;
+  const ids=Object.keys(FOUND).filter(id=>!(SPEC[id]&&SPEC[id].img));
+  if(!ids.length){box.innerHTML='';return;}
+  box.innerHTML='<div class="small"><b>'+ids.length+' pictures found on players\' devices:</b></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">'+ids.map(id=>'<span style="text-align:center;font-size:10px"><img src="'+FOUND[id].img+'" style="width:56px;height:56px;object-fit:contain;background:#fff;border:2px solid #333;border-radius:6px"><br>'+esc4(String(FOUND[id].key).split('/').pop().slice(0,12))+'</span>').join('')+'</div><button class="btn sm green" id="picAddAll">ADD ALL '+ids.length+' BACK</button>';
+  document.getElementById('picAddAll').onclick=()=>{const n=applyPics(ids.map(i=>FOUND[i]));ids.forEach(i=>{if(SPEC[i]&&SPEC[i].img)delete FOUND[i];});toast('Restored '+n+' pictures. Press EXPORT specials.json and upload it to keep them forever.','good');paintFound();};
+}
+function recoveryPanel(){
+  if(!isOwner()||(typeof ADMVIEW!=='undefined'&&ADMVIEW)||document.getElementById('picRec'))return;
+  const anchor=document.getElementById('o_spec');if(!anchor)return;
+  const host=anchor.closest('.osec')||anchor.parentNode;
+  host.insertAdjacentHTML('beforebegin','<div class="panel osec own" id="picRec" style="border:3px solid #35c75a"><h3>🖼 PICTURE RECOVERY</h3>'+
+   '<div class="small">Lost your uploaded pictures (Castlevania, Five Nights, specials)? Try these in order. The game now also keeps an automatic backup on this device.</div>'+
+   '<div class="orow" style="flex-wrap:wrap;gap:6px;margin-top:6px"><button class="btn sm gold" id="picBk">RESTORE FROM THIS DEVICE\'S BACKUP</button><label class="btn sm alt" style="cursor:pointer">IMPORT specials.json<input type="file" id="picFile" accept=".json,application/json" style="display:none"></label><button class="btn sm green" id="picAsk">ASK PLAYERS FOR THEIR COPIES</button></div>'+
+   '<div class="small" id="picMsg"></div><div id="picFound"></div>'+
+   '<div class="small">Players who were online while you had the pictures still hold a copy. ASK PLAYERS only collects pictures you do not have; you review them before they are added.</div></div>');
+  const msg=t=>{const m=document.getElementById('picMsg');if(m)m.textContent=t;};
+  document.getElementById('picBk').onclick=async()=>{
+    try{const o=await idbGet('spec');const l=o&&o.spec?Object.values(o.spec):[];if(!l.length)return msg('No backup on this device yet (it starts saving from now on).');
+      const n=applyPics(l);msg('Restored '+n+' of '+l.length+' saved pictures.');}catch(e){msg('Backup could not be read.');}
+  };
+  document.getElementById('picFile').onchange=ev=>{
+    const f=ev.target.files[0];if(!f)return;
+    const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);const l=Object.values(j||{});const n=applyPics(l);msg('Imported '+n+' of '+l.length+' entries.');}catch(e){msg('That file is not a valid specials.json.');}};r.readAsText(f);
+  };
+  document.getElementById('picAsk').onclick=()=>{
+    try{Net.pub('term','imgask',{ia:1,u:me(),ts:Date.now()});msg('Asked. Pictures from players who are online now will appear below.');}catch(e){msg('Could not ask: '+e);}
+  };
+  paintFound();
+}
+/* players answer the owner's ask; owner collects offers */
+let lastAns=0;
+const tr0=termReceive;
+termReceive=function(d){
+  try{
+    if(d&&d.ia&&me()&&typeof CONFIG!=='undefined'&&String(d.u||'').toLowerCase()===String(CONFIG.OWNER||'').toLowerCase()&&me().toLowerCase()!==String(d.u).toLowerCase()&&Date.now()-lastAns>10*60000&&Math.abs(Date.now()-(d.ts||0))<60000){
+      lastAns=Date.now();
+      const items=Object.values(SPEC||{}).filter(x=>x&&x.key&&okImg(x.img)&&x.img.length<56000);
+      items.forEach((x,i)=>setTimeout(()=>{try{Net.pub('term','imgoffer',{io:1,to:d.u,u:me(),id:x.id,key:x.key,img:x.img,ver:x.ver||1});}catch(e){}},1500+i*350+Math.random()*1500));
+      return;
+    }
+    if(d&&d.io&&typeof isOwner==='function'&&isOwner()&&String(d.to||'').toLowerCase()===me().toLowerCase()&&d.u!==me()){
+      if(typeof d.id==='string'&&typeof d.key==='string'&&okImg(d.img)&&/^[\w\-\/ '.:()&!+,]{1,80}$/.test(d.key)&&!(SPEC[d.id]&&SPEC[d.id].img)){
+        const o=FOUND[d.id];if(!o||(+d.ver||0)>(+o.ver||0))FOUND[d.id]={id:d.id,key:d.key,img:d.img,ver:+d.ver||1};
+        paintFound();
+      }
+      return;
+    }
+  }catch(e){}
+  return tr0.apply(this,arguments);
+};
+})();
+</script>
+
 </body>
 </html>
