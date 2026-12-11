@@ -591,6 +591,101 @@ body.calm .stg,body.calm .pack .ps,body.calm .tile.om,body.calm .tile.el,body.ca
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 </head>
 <body>
+<div id="boot" aria-hidden="true"><style>
+#boot{position:fixed;inset:0;z-index:2147483600;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0b1020;color:#fff;font-family:'Press Start 2P',monospace,system-ui;transition:opacity .5s ease;overflow:hidden}
+#boot.out{opacity:0;pointer-events:none}
+#boot .bsc{position:relative;width:min(92vw,640px);aspect-ratio:16/9;border:4px solid #fff;border-radius:14px;overflow:hidden;box-shadow:0 0 0 4px #000,0 10px 0 4px rgba(0,0,0,.35),0 0 50px var(--gl,#3aa0ff);background:#000}
+#boot canvas.bg{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+#boot .sp{position:absolute;image-rendering:pixelated}
+#boot .t{margin-top:22px;font-size:clamp(14px,3.4vw,26px);letter-spacing:2px;text-shadow:3px 3px 0 #000,0 0 18px var(--gl,#3aa0ff);text-align:center}
+#boot .pb{margin-top:16px;width:min(80vw,420px);height:18px;border:3px solid #fff;border-radius:10px;background:#000;overflow:hidden}
+#boot .pb i{display:block;height:100%;width:6%;background:repeating-linear-gradient(45deg,#ffc800 0 10px,#ff9f1a 10px 20px);animation:bcreep 9s cubic-bezier(.2,.7,.3,1) forwards,bstripe 1s linear infinite;background-size:28px 28px;transition:width .35s ease}
+#boot .m{margin-top:12px;font-size:10px;color:#cfe6ff;min-height:14px}
+#boot .h{margin-top:14px;font-size:9px;line-height:1.7;color:#ffe9a8;max-width:min(88vw,520px);text-align:center;min-height:32px}
+@keyframes bcreep{to{width:62%}}@keyframes bstripe{to{background-position:28px 0}}
+@keyframes bbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes bspin{0%{transform:scaleX(1)}25%{transform:scaleX(.08)}50%{transform:scaleX(-1)}75%{transform:scaleX(.08)}100%{transform:scaleX(1)}}
+@keyframes bshake{0%,100%{transform:translate(0,0) rotate(0)}20%{transform:translate(-4px,2px) rotate(-4deg)}40%{transform:translate(4px,-2px) rotate(4deg)}60%{transform:translate(-3px,1px) rotate(-3deg)}80%{transform:translate(3px,-1px) rotate(3deg)}}
+@keyframes btw{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1.2)}}
+@keyframes bsnow{0%{transform:translate(0,-10%)}100%{transform:translate(var(--dx,20px),115%)}}
+@keyframes bray{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes bfly{0%{transform:translate(0,0) rotate(0) scale(.5);opacity:0}15%{opacity:1}100%{transform:translate(var(--fx),-150px) rotate(var(--fr));opacity:0}}
+@keyframes bship{0%{transform:translate(-30%,40%) rotate(-20deg)}100%{transform:translate(520%,-60%) rotate(-20deg)}}
+@keyframes borb{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#boot *{animation-duration:0s!important}}
+</style>
+<div class="bsc" id="bootSc"><canvas class="bg" id="bootBg" width="160" height="90"></canvas></div>
+<div class="t">SUPER CLICKER</div><div class="pb"><i id="bootBar"></i></div><div class="m" id="bootMsg">Waking up the penny...</div><div class="h" id="bootTip"></div></div>
+<script>
+(function(){
+try{
+var C=document.getElementById('bootBg'),x=C.getContext('2d'),sc=document.getElementById('bootSc'),boot=document.getElementById('boot');
+var n=0;try{n=(+localStorage.getItem('sc_bootn')||0)+1;localStorage.setItem('sc_bootn',n);}catch(e){n=Math.floor(Math.random()*4);}
+var scene=n%4;
+function R(a,b,w,h,c){x.fillStyle=c;x.fillRect(a,b,w,h);}
+function mk(w,h,fn,css){var c=document.createElement('canvas');c.width=w;c.height=h;c.className='sp';var g=c.getContext('2d');fn(function(a,b,ww,hh,col){g.fillStyle=col;g.fillRect(a,b,ww,hh);},g);c.style.cssText=css;sc.appendChild(c);return c;}
+function coin(P,hat){for(var yy=0;yy<16;yy++)for(var xx=0;xx<16;xx++){var d=Math.hypot(xx-7.5,yy-7.5);if(d<8){P(xx,yy,1,1,d>6.4?'#a8640f':d>5.2?'#e8a317':'#ffd23f');}}
+ P(6,4,4,1,'#fff3a8');P(5,5,1,1,'#fff3a8');P(7,6,2,5,'#b87310');P(6,11,4,1,'#b87310');P(6,6,4,1,'#b87310');
+ if(hat){P(3,0,8,2,'#d62828');P(4,-1,6,1,'#d62828');P(5,-2,4,1,'#d62828');P(2,2,10,1,'#fff');P(8,-3,2,2,'#fff');}}
+var gl='#3aa0ff';
+if(scene===0){ /* sunny: Penny's morning */
+ R(0,0,160,70,'#f6fdff'); for(var i=0;i<9;i++)R(0,i*7,160,7,['#7fd0ff','#8fd6ff','#a0dcff','#b1e3ff','#c2e9ff','#d3f0ff','#e0f5ff','#ecfaff','#f6fdff'][i]);
+ R(0,66,160,24,'#5fcf6b');R(0,66,160,2,'#8ee89a');for(var i=0;i<30;i++)R((i*37)%160,70+(i*13)%18,2,2,'#43b556');
+ R(100,16,16,16,'#ffe14d');R(98,18,20,12,'#ffe14d');R(102,14,12,20,'#ffe14d');
+ R(14,22,22,6,'#fff');R(10,26,30,6,'#fff');R(112,40,28,5,'#fff');R(108,44,36,5,'#fff');
+ var c=mk(16,16,function(P){coin(P,false)},'width:26%;left:37%;top:28%;animation:bbob 1.4s ease-in-out infinite,bspin 2.4s linear infinite');
+ for(var i=0;i<7;i++){var s=document.createElement('div');s.className='sp';s.style.cssText='width:10px;height:10px;background:#fff7b0;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);left:'+(24+i*8)+'%;top:'+(24+(i*37)%40)+'%;animation:btw '+(1+i*.23)+'s ease-in-out '+(i*.2)+'s infinite';sc.appendChild(s);}
+ gl='#ffd23f';
+}else if(scene===1){ /* pack opening */
+ R(0,0,160,90,'#1a0b33');
+ var rays=document.createElement('div');rays.className='sp';rays.style.cssText='left:50%;top:52%;width:240%;aspect-ratio:1;transform:translate(-50%,-50%);background:repeating-conic-gradient(from 0deg,rgba(255,210,63,.55) 0 8deg,transparent 8deg 24deg);animation:bray 9s linear infinite;-webkit-mask:radial-gradient(circle,#000 8%,transparent 55%);mask:radial-gradient(circle,#000 8%,transparent 55%)';sc.appendChild(rays);
+ R(0,76,160,14,'#2a1650');R(0,76,160,2,'#5a35a0');
+ var pk=mk(20,26,function(P){P(0,0,20,26,'#6c3ce0');P(1,1,18,24,'#8a5cff');P(0,0,20,3,'#ffd23f');P(0,23,20,3,'#ffd23f');P(7,9,6,1,'#fff');P(5,10,10,2,'#fff');P(7,12,6,3,'#fff');P(6,15,2,2,'#fff');P(12,15,2,2,'#fff');},'width:19%;left:40.5%;top:30%;animation:bshake .5s linear infinite');
+ var cols=['#ff4d6d','#3aa0ff','#ffd23f','#43d17a','#c77dff'];
+ for(var i=0;i<5;i++){(function(i){mk(10,14,function(P){P(0,0,10,14,'#fff');P(1,1,8,12,cols[i]);P(3,5,4,4,'#fff');},'width:7%;left:'+(46+i*1.5)+'%;top:44%;--fx:'+((i-2)*70)+'px;--fr:'+((i-2)*40)+'deg;animation:bfly 2.2s ease-out '+(i*.4)+'s infinite');})(i);}
+ gl='#c77dff';
+}else if(scene===2){ /* winter night */
+ for(var i=0;i<9;i++)R(0,i*8,160,8,['#050a24','#08123a','#0b1a4a','#10235c','#162d70','#1d3a82','#274a94','#3159a3','#3a66b0'][i]);
+ for(var i=0;i<40;i++)R((i*53)%160,(i*29)%46,1,1,i%5?'#fff':'#ffe9a8');
+ R(120,10,14,14,'#fff6c8');R(122,8,10,18,'#fff6c8');R(118,12,18,10,'#fff6c8');R(126,12,6,6,'#e8dca0');
+ R(0,68,160,22,'#e8f4ff');R(0,68,160,2,'#fff');for(var i=0;i<6;i++){R(i*28-6,60+(i%2)*4,30,10,'#dcecff');}
+ R(18,52,4,16,'#4a2f1a');R(10,42,20,6,'#1f6b3a');R(8,48,24,6,'#1f6b3a');R(6,54,28,6,'#1f6b3a');R(18,38,4,4,'#ffd23f');
+ mk(16,18,function(P){P(0,2,0,0,'');coin(function(a,b,w,h,c){P(a,b+3,w,h,c)},true)},'width:26%;left:37%;top:26%;image-rendering:pixelated;animation:bbob 1.6s ease-in-out infinite');
+ for(var i=0;i<34;i++){var f=document.createElement('div');f.className='sp';var z=2+(i%3);f.style.cssText='background:#fff;border-radius:50%;width:'+z+'px;height:'+z+'px;left:'+((i*29)%100)+'%;top:0;--dx:'+(((i%7)-3)*10)+'px;animation:bsnow '+(4+(i%6))+'s linear '+((i*.37)%6)+'s infinite';sc.appendChild(f);}
+ gl='#9fd3ff';
+}else{ /* space run */
+ R(0,0,160,90,'#02030f');
+ for(var i=0;i<70;i++){var s=document.createElement('div');s.className='sp';s.style.cssText='width:2px;height:2px;background:#fff;left:'+((i*47)%100)+'%;top:'+((i*31)%100)+'%;animation:btw '+(1.2+(i%5)*.4)+'s ease-in-out '+((i%9)*.3)+'s infinite';sc.appendChild(s);}
+ var pl=mk(32,32,function(P){for(var yy=0;yy<32;yy++)for(var xx=0;xx<32;xx++){var d=Math.hypot(xx-15.5,yy-15.5);if(d<15)P(xx,yy,1,1,d>12?'#7a2fc0':(yy%6<3?'#c77dff':'#b266f0'));}P(20,8,4,3,'#e6c4ff');},'width:26%;left:60%;top:8%;animation:borb 40s linear infinite');
+ var rg=document.createElement('div');rg.className='sp';rg.style.cssText='left:55%;top:20%;width:36%;height:7%;border:3px solid rgba(255,210,63,.8);border-radius:50%;transform:rotate(-18deg)';sc.appendChild(rg);
+ mk(12,20,function(P){P(4,0,4,3,'#fff');P(3,3,6,10,'#e8e8f0');P(5,5,2,3,'#3aa0ff');P(1,10,2,6,'#ff4d6d');P(9,10,2,6,'#ff4d6d');P(4,13,4,3,'#ffd23f');P(5,16,2,4,'#ff9f1a');},'width:6%;left:0;top:60%;animation:bship 3.2s linear infinite');
+ mk(16,16,function(P){coin(P,false)},'width:14%;left:20%;top:62%;animation:bbob 2s ease-in-out infinite,bspin 3s linear infinite');
+ gl='#c77dff';
+}
+boot.style.setProperty('--gl',gl);
+var TIPS=['TIP: Open packs to find rare subs. Rarer subs earn way more coins.','TIP: Come back every day. Your login streak makes the daily reward bigger.','TIP: Trade with friends. Check the value guide before you swap.','TIP: Hit the weekly season. Top 3 players get prizes.','TIP: Turn on notifications so you never miss a daily reward.','TIP: Link your Google account in Settings so you can never lose your progress.','TIP: Fuse two subs in the fusion chamber to make a brand new one.','TIP: Click fast to build your combo. Bigger combos pay more per click.','TIP: Download a backup now and then. It takes two seconds.','TIP: Daily bosses reset every day. Beat them for chests.'];
+document.getElementById('bootTip').textContent=TIPS[Math.floor(Math.random()*TIPS.length)];
+var bar=document.getElementById('bootBar'),msg=document.getElementById('bootMsg'),t0=Date.now(),done=false;
+function setP(p,m){bar.style.animation='bstripe 1s linear infinite';bar.style.width=p+'%';if(m)msg.textContent=m;}
+window.__boot={set:setP,hide:function(){if(done)return;done=true;setP(100,'Ready!');var wait=Math.max(0,1500-(Date.now()-t0));setTimeout(function(){boot.classList.add('out');setTimeout(function(){if(boot.parentNode)boot.parentNode.removeChild(boot);},650);},wait+250);}};
+document.addEventListener('DOMContentLoaded',function(){setP(70,'Unpacking sprites...');});
+window.addEventListener('load',function(){
+  var sess=null;try{sess=localStorage.getItem('sc_session');}catch(e){}
+  if(!sess){setP(90,'Almost there...');setTimeout(function(){window.__boot.hide();},400);return;}
+  setP(92,'Signing you in...');
+  var tries=0,t=setInterval(function(){
+    tries++;
+    var app=document.getElementById('app'),pg=document.getElementById('page'),who=document.getElementById('who');
+    var ready=app&&!app.hidden&&pg&&pg.children.length>0&&who&&who.textContent.trim().length>0;
+    var authUp=document.getElementById('auth')&&!document.getElementById('auth').hidden;
+    if(ready||(authUp&&tries>6)||tries>110){clearInterval(t);setP(98,'Loading your game...');setTimeout(function(){window.__boot.hide();},600);}
+  },100);
+});
+setTimeout(function(){window.__boot.hide();},16000);
+}catch(e){try{document.getElementById('boot').remove();}catch(x){}}
+})();
+</script></div>
+
 <div id="banner"><span id="bannerTxt"></span><button id="bannerX">✕</button></div>
 
 <!-- AUTH -->
@@ -4455,6 +4550,7 @@ const TYPES=[
  ['gift','Gifts and free packs','Coins, subs or free opens from the owner or an admin.'],
  ['event','Events','Frenzy, sales, parties, luck and click power for everyone.'],
  ['boss','New daily boss','A fresh boss and goals each day.'],
+ ['fight','Cipher Fight countdown','Pings 30 and 5 minutes before, and when it starts.'],
  ['owner','Messages from the owner','Announcements sent by the owner.']
 ];
 const key=()=>'sc_ntf_'+me().toLowerCase();
@@ -4953,5 +5049,664 @@ renderOwner=function(){
 })();
 </script>
 
+<script>
+/* ===== V2: storage safety, Google backup, owner backup + player export, fight pings, achievements + titles, seasons ===== */
+(function(){
+'use strict';
+const W=window;
+const GCID_DEFAULT=''; /* paste your Google OAuth client ID here to make it permanent */
+const lc=x=>String(x==null?'':x).toLowerCase();
+const me=()=>(typeof ME!=='undefined'&&ME&&ME.username)||'';
+const E2=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const jget=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}};
+const jset=(k,v)=>{try{localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v));return true;}catch(e){return false;}};
+const rawget=k=>{try{return localStorage.getItem(k);}catch(e){return null;}};
+const gift=()=>{try{return typeof giftReward==='function'?giftReward():1000;}catch(e){return 1000;}};
+const say=(m,k)=>{try{toast(m,k||'good');}catch(e){}};
+const dl=(name,text)=>{const b=new Blob([text],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href);},900);};
+const ago=ts=>{const s=Math.max(0,(Date.now()-ts)/1000);return s<90?'just now':s<5400?Math.round(s/60)+' min ago':s<172800?Math.round(s/3600)+' h ago':Math.round(s/86400)+' days ago';};
+
+/* ---------- A. storage safety: warning + second copy of the SAVE ---------- */
+let warned=0;
+W.__lsFail=function(k){
+  if(Date.now()-warned<60000)return;warned=Date.now();
+  say('Your device storage is FULL, so progress may not save! Free up space or download a backup in Settings.','bad');
+};
+const IDBN='sc_v2db';
+const idb=()=>new Promise((res,rej)=>{try{const r=indexedDB.open(IDBN,1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);}catch(e){rej(e);}});
+const kvPut=async(k,v)=>{const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error);});};
+const kvAll=async()=>{const d=await idb();return new Promise((res,rej)=>{const o={},q=d.transaction('kv').objectStore('kv').openCursor();q.onsuccess=()=>{const c=q.result;if(c){o[c.key]=c.value;c.continue();}else res(o);};q.onerror=()=>rej(q.error);});};
+const SK=u=>(typeof CONFIG!=='undefined'?CONFIG.SAVE_PREFIX:'sc_save_')+lc(u);
+async function mirrorSave(){
+  try{
+    const u=lc(me());if(!u||typeof S==='undefined'||!S)return;
+    const raw=rawget(SK(u));if(!raw)return;
+    const A=jget('sc_accounts',{});
+    const rec={u,acct:A[u]||ME,save:raw,ts:Date.now()};
+    const old=(await kvAll())['save:'+u];
+    if(old&&Date.now()-(old.ts||0)>3600000)await kvPut('prev:'+u,old); /* keep an older copy too */
+    await kvPut('save:'+u,rec);
+  }catch(e){}
+}
+setInterval(mirrorSave,30000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){try{if(typeof save==='function'&&S)save(true);}catch(e){}mirrorSave();}});
+addEventListener('pagehide',()=>{try{if(typeof save==='function'&&S&&ME)save(true);}catch(e){}});
+async function heal(){
+  try{
+    const all=await kvAll();let n=0;
+    const A=jget('sc_accounts',{});let aDirty=false;
+    for(const k in all){
+      if(!k.startsWith('save:'))continue;
+      const r=all[k];if(!r||!r.u)continue;
+      if(r.acct&&r.acct.salt&&r.acct.hash&&!A[r.u]){A[r.u]=r.acct;aDirty=true;n++;}
+      const cur=rawget(SK(r.u));let ok=false;
+      if(cur){try{JSON.parse(cur);ok=true;}catch(e){}}
+      if(!ok&&r.save){try{JSON.parse(r.save);jset(SK(r.u),r.save);n++;}catch(e){}}
+    }
+    if(aDirty)jset('sc_accounts',A);
+    if(n)setTimeout(()=>say('Recovered '+n+' saved item'+(n>1?'s':'')+' from the safety copy.'),2500);
+  }catch(e){}
+}
+heal();
+setTimeout(async()=>{try{if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();if(e.quota&&e.usage/e.quota>0.85)say('Your browser storage is almost full ('+Math.round(100*e.usage/e.quota)+'%). Download a backup in Settings.','bad');}}catch(x){}},20000);
+
+/* ---------- B. Google account: link + sign in (backup lives in the player's own Google Drive app folder) ---------- */
+const GK='sc_gcid';
+const gcid=()=>GCID_DEFAULT||rawget(GK)||'';
+const SCOPE='https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/userinfo.email';
+let gisP=null,TOK=null;
+function loadGIS(){
+  if(W.google&&google.accounts&&google.accounts.oauth2)return Promise.resolve();
+  if(gisP)return gisP;
+  gisP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>res();s.onerror=()=>{gisP=null;rej(new Error('Could not reach Google. Check your connection.'));};document.head.appendChild(s);});
+  return gisP;
+}
+function getToken(interactive){
+  return loadGIS().then(()=>new Promise((res,rej)=>{
+    if(TOK&&TOK.exp>Date.now()+60000)return res(TOK.t);
+    const cid=gcid();if(!cid)return rej(new Error('nocid'));
+    let done=false;const to=setTimeout(()=>{if(!done){done=true;rej(new Error('timeout'));}},interactive?120000:9000);
+    const tc=google.accounts.oauth2.initTokenClient({client_id:cid,scope:SCOPE,
+      callback:r=>{if(done)return;done=true;clearTimeout(to);if(r.error)return rej(new Error(r.error));TOK={t:r.access_token,exp:Date.now()+(+r.expires_in||3600)*1000};res(TOK.t);},
+      error_callback:e=>{if(done)return;done=true;clearTimeout(to);rej(new Error((e&&e.type)||'popup_closed'));}});
+    tc.requestAccessToken(interactive?{prompt:'select_account'}:{prompt:'none'});
+  }));
+}
+const gfetch=async(url,opt,tok)=>{
+  const r=await fetch(url,Object.assign({},opt,{headers:Object.assign({Authorization:'Bearer '+tok},(opt&&opt.headers)||{})}));
+  if(r.status===401){TOK=null;throw new Error('expired');}
+  if(!r.ok)throw new Error('Google said '+r.status);
+  return r;
+};
+const gEmail=async t=>{try{const r=await gfetch('https://www.googleapis.com/oauth2/v3/userinfo',{},t);const j=await r.json();return j.email||'';}catch(e){return '';}};
+const gList=async t=>{const r=await gfetch('https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&fields=files(id,name,modifiedTime)&pageSize=100',{},t);return (await r.json()).files||[];};
+async function gPut(t,name,json){
+  const files=await gList(t);const ex=files.find(f=>f.name===name);
+  const b='scb'+Date.now();
+  const meta=ex?{name}:{name,parents:['appDataFolder']};
+  const body='--'+b+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(meta)+'\r\n--'+b+'\r\nContent-Type: application/json\r\n\r\n'+json+'\r\n--'+b+'--';
+  await gfetch('https://www.googleapis.com/upload/drive/v3/files'+(ex?'/'+ex.id:'')+'?uploadType=multipart',{method:ex?'PATCH':'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body},t);
+}
+const gGet=async(t,id)=>(await gfetch('https://www.googleapis.com/drive/v3/files/'+id+'?alt=media',{},t)).json();
+
+function buildBackup(u){
+  u=lc(u);
+  try{if(typeof save==='function'&&S)save(true);}catch(e){}
+  const A=jget('sc_accounts',{});
+  const extra={},isOwn=u===lc(CONFIG.OWNER);let tot=0;
+  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||!k.startsWith('sc_')||k.startsWith('sc_save_')||k==='sc_session'||k==='sc_accounts')continue;if(isOwn||k.endsWith('_'+u)||k==='sc_ecdh'){const v=localStorage.getItem(k);if(v&&v.length<(isOwn?2000000:400000)&&tot+v.length<(isOwn?14000000:2000000)){extra[k]=v;tot+=v.length;}}}}catch(e){}
+  return {sc:1,v:2,u,acct:A[u]||ME,save:rawget(SK(u)),extra,ts:Date.now()};
+}
+function installBackup(d){
+  const u=lc(d.u),A=jget('sc_accounts',{});
+  A[u]=d.acct;jset('sc_accounts',A);
+  if(d.save)jset(SK(u),d.save);
+  if(d.extra)for(const k in d.extra){if(/^sc_[a-z0-9_.\-]+$/i.test(k)&&!k.startsWith('sc_save_')&&typeof d.extra[k]==='string')jset(k,d.extra[k]);}
+}
+const GLINK=()=>'sc_glink_'+lc(me());
+async function backupNow(interactive){
+  const u=lc(me());if(!u)return false;
+  const t=await getToken(!!interactive);
+  const body=buildBackup(u);
+  await gPut(t,'sc-backup-'+u+'.json',JSON.stringify(body));
+  const l=jget(GLINK(),{});l.ts=Date.now();jset(GLINK(),l);
+  try{S.bk=1;}catch(e){}
+  return true;
+}
+async function linkGoogle(){
+  const t=await getToken(true);
+  const email=await gEmail(t);
+  jset(GLINK(),{email,ts:0,linked:Date.now()});
+  try{S.gl=1;S.bk=1;}catch(e){}
+  await backupNow(false);
+  return email;
+}
+setInterval(async()=>{ /* quiet automatic backup every 10 minutes */
+  try{
+    if(!me()||!rawget(GLINK()))return;
+    await backupNow(false);
+  }catch(e){}
+},600000);
+setTimeout(async()=>{try{if(me()&&rawget(GLINK()))await backupNow(false);}catch(e){}},45000);
+
+function gpanel(){
+  const pg=document.getElementById('page');if(!pg||document.getElementById('gPanel')||!me())return;
+  const l=jget(GLINK(),null),cid=gcid();
+  const d=document.createElement('div');d.className='panel';d.id='gPanel';
+  let h='<h3>🔗 GOOGLE ACCOUNT</h3>';
+  if(!cid)h+='<p class="small">Google sign-in is not turned on yet. Ask the owner.</p>';
+  else if(!l)h+='<p class="small">Link a Google account to keep a safe copy of your account and progress in your own Google Drive. If you ever lose your account, press <b>SIGN IN WITH GOOGLE</b> on the login screen on any device.</p><button class="btn green" id="gLink">LINK GOOGLE ACCOUNT</button>';
+  else h+='<p class="small">Linked to <b>'+E2(l.email||'your Google account')+'</b>. Last backup: <b>'+(l.ts?ago(l.ts):'not yet')+'</b>. It also backs up by itself every 10 minutes.</p><div class="orow"><button class="btn sm green" id="gNow">BACK UP NOW</button><button class="btn sm red" id="gOff">UNLINK</button></div>';
+  h+='<div class="small" id="gMsg" style="margin-top:6px"></div>';
+  d.innerHTML=h;pg.appendChild(d);
+  const msg=t=>{const m=d.querySelector('#gMsg');if(m)m.textContent=t;};
+  const fail=e=>msg(e&&e.message==='popup_closed'?'Cancelled.':e&&e.message==='nocid'?'Not set up yet.':'That did not work: '+(e&&e.message||e));
+  const lk=d.querySelector('#gLink');if(lk)lk.onclick=async()=>{lk.disabled=true;msg('Opening Google...');try{const em=await linkGoogle();say('Google account linked: '+em);if(cur==='settings')renderSettings();}catch(e){fail(e);lk.disabled=false;}};
+  const nw=d.querySelector('#gNow');if(nw)nw.onclick=async()=>{nw.disabled=true;msg('Backing up...');try{await backupNow(true);say('Backed up to Google Drive.');if(cur==='settings')renderSettings();}catch(e){fail(e);nw.disabled=false;}};
+  const of=d.querySelector('#gOff');if(of)of.onclick=()=>{if(confirm('Unlink Google? Your backup stays in your Drive but will stop updating.')){try{localStorage.removeItem(GLINK());}catch(e){}renderSettings();}};
+}
+const rsG=renderSettings;
+renderSettings=function(){const r=rsG.apply(this,arguments);try{gpanel();}catch(e){console.error('gpanel',e);}return r;};
+
+/* login screen button */
+function loginBtn(){
+  const st=document.querySelector('#auth .stack');if(!st||document.getElementById('goGoogle'))return;
+  const b=document.createElement('button');b.className='btn alt';b.type='button';b.id='goGoogle';b.innerHTML='<span style="font-weight:900;color:#4285f4">G</span> SIGN IN WITH GOOGLE';
+  const info=document.createElement('div');info.className='small';info.id='gAuthMsg';info.style.minHeight='14px';
+  b.onclick=async()=>{
+    if(!gcid()){info.textContent='Google sign-in is not turned on yet. Ask the owner.';return;}
+    b.disabled=true;info.textContent='Opening Google...';
+    try{
+      const t=await getToken(true);
+      const files=(await gList(t)).filter(f=>/^sc-backup-.+\.json$/.test(f.name));
+      if(!files.length){info.textContent='No saved account on that Google account. Log in the normal way first, then link Google in Settings.';b.disabled=false;return;}
+      files.sort((a,c)=>(c.modifiedTime||'').localeCompare(a.modifiedTime||''));
+      let f=files[0];
+      if(files.length>1){const names=files.map((x,i)=>(i+1)+'. '+x.name.replace(/^sc-backup-|\.json$/g,'')+' ('+new Date(x.modifiedTime).toLocaleDateString()+')').join('\n');const n=parseInt(prompt('Which account?\n'+names+'\nType a number:','1'),10);if(!(n>=1&&n<=files.length)){b.disabled=false;info.textContent='';return;}f=files[n-1];}
+      info.textContent='Getting your account...';
+      const d=await gGet(t,f.id);
+      if(!d||!d.sc||!d.u||!d.acct||!d.acct.salt||!d.acct.hash)throw new Error('That backup is damaged.');
+      const A=jget('sc_accounts',{}),ex=A[lc(d.u)];
+      if(ex&&ex.salt!==d.acct.salt&&!confirm('This device already has a different account called "'+d.u+'". Replace it with the one from Google?')){b.disabled=false;info.textContent='';return;}
+      const cur=rawget(SK(d.u));
+      if(cur&&d.save){try{const a=JSON.parse(cur),c=JSON.parse(d.save);if((a.peak||0)>(c.peak||0)&&!confirm('The progress saved on THIS device looks further along than the Google copy. Use the Google copy anyway?')){d.save=cur;}}catch(e){}}
+      installBackup(d);
+      if(lc(d.u)===lc(CONFIG.OWNER)){info.textContent='Owner account restored on this device. Now press LOG IN and type your password to unlock your owner tools.';b.disabled=false;try{jset('sc_glink_'+lc(d.u),{email:await gEmail(t),ts:Date.now(),linked:Date.now()});}catch(e){}return;}
+      info.textContent='';b.disabled=false;
+      const acct=jget('sc_accounts',{})[lc(d.u)];
+      enter(acct);
+      try{jset('sc_glink_'+lc(d.u),{email:await gEmail(t),ts:Date.now(),linked:Date.now()});S.gl=1;}catch(e){}
+      if(BANS.includes(lc(d.u))&&typeof showBannedWait==='function')showBannedWait();
+      say('Welcome back, '+d.u+'!');
+    }catch(e){info.textContent=e&&e.message==='popup_closed'?'Cancelled.':'Could not sign in: '+(e&&e.message||e);b.disabled=false;}
+  };
+  st.appendChild(b);st.appendChild(info);
+}
+loginBtn();
+
+/* owner: set the Google client ID once; it is signed and sent to every player */
+async function pushGcid(){
+  try{
+    if(typeof isOwner!=='function'||!isOwner()||!OWNER_KEYS)return;
+    const v=rawget(GK)||'';
+    Net.pub('admin','a',await signMsg({id:'gcid-'+Date.now(),to:'*',type:'gcid',p:{cid:v},ts:Date.now()}));
+  }catch(e){}
+}
+setInterval(pushGcid,90000);
+const aaG=applyAdmin;
+applyAdmin=function(m){
+  if(m&&m.type==='gcid'&&!m.by){
+    try{const c=String((m.p||{}).cid||'');if(!c)localStorage.removeItem(GK);else if(/^[0-9a-z\-]+\.apps\.googleusercontent\.com$/i.test(c))localStorage.setItem(GK,c);}catch(e){}
+    return;
+  }
+  return aaG.apply(this,arguments);
+};
+
+/* ---------- C. owner: full backup, restore, player data export ---------- */
+function ownerBox(){
+  if(typeof isOwner!=='function'||!isOwner()||(typeof ADMVIEW!=='undefined'&&ADMVIEW)||document.getElementById('v2Own'))return;
+  const anchor=document.getElementById('o_spec');if(!anchor)return;
+  const host=anchor.closest('.osec')||anchor.parentNode;
+  host.insertAdjacentHTML('beforebegin','<div class="panel osec own" id="v2Own" style="border:3px solid #2dd4bf"><h3>🛟 OWNER SAFETY</h3>'+
+   '<div class="small"><b>Full backup</b> saves everything this device holds for the game: pictures, specials, admins, ledger, player database, bans, clans, notification and season data.</div>'+
+   '<div class="orow" style="flex-wrap:wrap;gap:6px;margin:6px 0"><button class="btn sm gold" id="v2Bk">DOWNLOAD FULL BACKUP</button><label class="btn sm alt" style="cursor:pointer">RESTORE FROM BACKUP FILE<input type="file" id="v2Rs" accept=".json,application/json" style="display:none"></label></div>'+
+   '<div class="small" id="v2BkMsg"></div>'+
+   '<h4 style="margin-top:10px">PLAYER DATA</h4><div class="small">Everything this device knows about a player: profile, stats they sent you, admin status, receipts, season scores. Type a name, or use the quick buttons to find every account with that name in it.</div>'+
+   '<div class="orow" style="flex-wrap:wrap;gap:6px;margin-top:6px"><input id="v2Pn" list="plist" placeholder="player name" style="flex:1;min-width:140px"><button class="btn sm green" id="v2Pe">EXPORT</button><button class="btn sm alt" id="v2Pj">FIND JAMAL</button><button class="btn sm alt" id="v2Pm">FIND MAX</button></div>'+
+   '<div id="v2Pr" class="small" style="margin-top:6px"></div>'+
+   '<h4 style="margin-top:10px">GOOGLE SIGN-IN SETUP</h4><div class="small">'+(gcid()?'A Google client ID is set: <b>'+E2(gcid().slice(0,18))+'...</b>':'Not set up yet.')+' Players need this to link Google and sign in with it.</div>'+
+   '<div class="orow" style="margin-top:6px"><input id="v2Gc" placeholder="paste your OAuth client ID (ends in .apps.googleusercontent.com)" style="flex:1"><button class="btn sm green" id="v2Gs">SAVE AND SEND</button></div>'+
+   '<details style="margin-top:6px"><summary class="small" style="cursor:pointer"><b>How to get the client ID (5 minutes, free)</b></summary><ol class="small" style="margin:6px 0 0 18px;line-height:1.6"><li>Go to console.cloud.google.com and make a project.</li><li>Open <b>APIs and Services > Library</b>, search <b>Google Drive API</b> and press Enable.</li><li>Open <b>OAuth consent screen</b>: choose External, fill in the app name and your email, and under Scopes add <b>drive.appdata</b> and <b>userinfo.email</b>. Press <b>Publish app</b> so anyone can use it.</li><li>Open <b>Credentials > Create credentials > OAuth client ID</b>, type <b>Web application</b>.</li><li>Under <b>Authorized JavaScript origins</b> add the exact web address your game runs on (for example https://yourname.github.io) with no slash at the end.</li><li>Copy the client ID, paste it above and press SAVE AND SEND. Keep your game open while you do this so players online receive it.</li></ol></details></div>');
+  const msg=t=>{document.getElementById('v2BkMsg').textContent=t;};
+  document.getElementById('v2Bk').onclick=()=>{
+    try{
+      const all={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('sc_'))all[k]=localStorage.getItem(k);}
+      const txt=JSON.stringify({sc:1,kind:'owner-full',v:2,ts:Date.now(),keys:all});
+      dl('super-clicker-OWNER-full-backup-'+new Date().toISOString().slice(0,10)+'.json',txt);
+      msg('Backup downloaded ('+Object.keys(all).length+' items, '+Math.round(txt.length/1024)+' KB). Keep it somewhere safe.');
+    }catch(e){msg('Backup failed: '+e);}
+  };
+  document.getElementById('v2Rs').onchange=async ev=>{
+    const f=ev.target.files[0];if(!f)return;
+    try{
+      const d=JSON.parse(await f.text());
+      if(!d||d.kind!=='owner-full'||!d.keys)throw 0;
+      const n=Object.keys(d.keys).length;
+      if(!confirm('Restore '+n+' items from this backup? Items in the file replace the ones on this device. The page will reload.'))return;
+      let ok=0;for(const k in d.keys){if(/^sc_[\w.\-]+$/.test(k)&&typeof d.keys[k]==='string'&&jset(k,d.keys[k]))ok++;}
+      msg('Restored '+ok+' of '+n+' items. Reloading...');setTimeout(()=>location.reload(),1200);
+    }catch(e){msg('That is not a valid owner backup file.');}
+    ev.target.value='';
+  };
+  const gather=name=>{
+    const n=lc(name),out={name,found:false};
+    const P=(typeof PLAYERS!=='undefined'&&PLAYERS)||{},O=(typeof OWNERDB!=='undefined'&&OWNERDB)||{};
+    const key=o=>Object.keys(o).find(k=>lc(k)===n);
+    const pk=key(P),ok=key(O);
+    if(pk){out.profile=P[pk];out.found=true;}
+    if(ok){out.statsSentToOwner=O[ok];out.found=true;}
+    try{const a=ADMINS&&ADMINS[key(ADMINS)||''];if(a){out.admin=a;out.found=true;}}catch(e){}
+    try{const R=jget('sc_receipts',{});if(R[n]){out.dlcReceipt={id:R[n].id,ts:R[n].ts,hasImage:!!R[n].img};out.found=true;}}catch(e){}
+    try{const L=(typeof ADMLOG!=='undefined'?ADMLOG:[]).filter(e=>lc(e.by)===n||lc(e.to)===n);if(L.length){out.adminActivity=L.slice(-60);out.found=true;}}catch(e){}
+    try{const sd=jget('sc_snd',{w:{},m:{}});const wk={},mo={};for(const k in sd.w||{})if(sd.w[k][n]!=null)wk[k]=sd.w[k][n];for(const k in sd.m||{})if(sd.m[k][n]!=null)mo[k]=sd.m[k][n];if(Object.keys(wk).length||Object.keys(mo).length){out.seasonScores={weekly:wk,monthly:mo};out.found=true;}}catch(e){}
+    try{if((typeof BANS!=='undefined'?BANS:[]).includes(n)){out.banned=true;out.found=true;}}catch(e){}
+    return out;
+  };
+  const names=sub=>{const set=new Set();const P=(typeof PLAYERS!=='undefined'&&PLAYERS)||{},O=(typeof OWNERDB!=='undefined'&&OWNERDB)||{};[...Object.keys(P),...Object.keys(O)].forEach(k=>{if(lc(k).includes(sub))set.add(k);});return [...set];};
+  const pr=document.getElementById('v2Pr');
+  const exportMany=(list,label)=>{
+    if(!list.length){pr.textContent='No player found.';return;}
+    const data=list.map(gather);
+    dl('super-clicker-players-'+label.replace(/[^\w\-]/g,'_')+'.json',JSON.stringify({sc:1,kind:'player-data',ts:Date.now(),note:'Only what this device has received. Their game progress itself lives on their own device.',players:data},null,1));
+    pr.innerHTML='Exported <b>'+list.map(E2).join(', ')+'</b>. Their game progress (coins and subs) lives on their own device, so you only get what they sent you.';
+  };
+  document.getElementById('v2Pe').onclick=()=>{const v=document.getElementById('v2Pn').value.trim();if(!v){pr.textContent='Type a name.';return;}exportMany([v],v);};
+  document.getElementById('v2Pj').onclick=()=>{const l=names('jamal');pr.innerHTML=l.length?'Matches: <b>'+l.map(E2).join(', ')+'</b>':'';exportMany(l,'jamal');};
+  document.getElementById('v2Pm').onclick=()=>{const l=names('max');pr.innerHTML=l.length?'Matches: <b>'+l.map(E2).join(', ')+'</b>':'';exportMany(l,'max');};
+  document.getElementById('v2Gs').onclick=async()=>{
+    const v=document.getElementById('v2Gc').value.trim();
+    if(!/^[0-9a-z\-]+\.apps\.googleusercontent\.com$/i.test(v)){say('That does not look like a client ID.','bad');return;}
+    try{localStorage.setItem(GK,v);}catch(e){}
+    await pushGcid();say('Saved and sent to players online.');
+  };
+}
+const roV=renderOwner;
+renderOwner=function(){const r=roV.apply(this,arguments);try{ownerBox();}catch(e){console.error('v2 owner',e);}return r;};
+
+/* ---------- D. fight countdown pings ---------- */
+const FIGHT_AT=Date.UTC(2026,11,12,19,0,0);
+setInterval(()=>{
+  try{
+    const u=lc(me());if(!u||typeof S==='undefined'||!S||!W.__notify)return;
+    if(S.trapped||(S.fight&&S.fight.done))return;
+    const T=(S.fight&&S.fight.until>Date.now())?S.fight.until:FIGHT_AT;
+    const now=Date.now();
+    [[30,'The Cipher Fight starts in 30 minutes','Get ready. Everybody is needed!'],[5,'The Cipher Fight starts in 5 minutes','Open the game now!'],[0,'The Cipher Fight is starting NOW','He took the sky. Take it back!']].forEach(([m,a,b])=>{
+      const at=T-m*60000;
+      if(now>=at&&now<at+4*60000){const k='sc_fp_'+u+'_'+T+'_'+m;if(!rawget(k)){jset(k,'1');W.__notify('fight',a,b);}}
+    });
+  }catch(e){}
+},15000);
+
+/* ---------- E. more achievements + titles ---------- */
+const TITLES=[['boss1','Slayer'],['boss5','Boss Hunter'],['v2_notif','Informed'],['v2_google','Linked'],['v2_backup','Prepared'],['v2_rare','Lucky One'],['v2_w1000','Grinder'],['v2_w10000','Machine'],['v2_podium','Podium'],['v2_champ','Champion'],['v2_str7','Regular'],['v2_str30','Devoted'],['v2_trade10','Dealer'],['v2_fighter','Cipher Fighter'],['v2_old30','Veteran']];
+const rareN=()=>{try{return (jget('sc_rare_'+lc(me()),{n:0}).n)||0;}catch(e){return 0;}};
+const NEWACH=[
+ ['v2_notif','Stay Informed','Turn on notifications',()=>typeof Notification!=='undefined'&&Notification.permission==='granted',20000],
+ ['v2_google','Linked Up','Link your Google account',s=>!!s.gl,60000],
+ ['v2_backup','Safe And Sound','Back up your account',s=>!!s.bk,40000],
+ ['v2_rare','Once In A Million','See the rare encounter',()=>rareN()>=1,5000000],
+ ['v2_w100','Contender','Score 100 season points in a week',s=>(s.sn&&s.sn.lw||0)>=100,25000],
+ ['v2_w1000','Grinder','Score 1,000 season points in a week',s=>(s.sn&&s.sn.lw||0)>=1000,150000],
+ ['v2_w10000','Machine','Score 10,000 season points in a week',s=>(s.sn&&s.sn.lw||0)>=10000,1500000],
+ ['v2_podium','On The Podium','Finish top 3 in a season',s=>(s.snWon||0)>=1,500000],
+ ['v2_champ','Champion','Win a season',s=>(s.snFirst||0)>=1,2500000],
+ ['v2_str3','Regular','Reach a 3 day login streak',s=>(s.streak&&s.streak.n||0)>=3,15000],
+ ['v2_str7','Weekly Habit','Reach a 7 day login streak',s=>(s.streak&&s.streak.n||0)>=7,60000],
+ ['v2_str30','Devoted','Reach a 30 day login streak',s=>(s.streak&&s.streak.n||0)>=30,1000000],
+ ['v2_trade1','First Deal','Make a trade',s=>(s.trh||[]).length>=1,20000],
+ ['v2_trade10','Dealer','Make 10 trades',s=>(s.trh||[]).length>=10,200000],
+ ['v2_wish3','Wishful','Add 3 items to your wishlist',s=>(s.wish||[]).length>=3,15000],
+ ['v2_fighter','Cipher Fighter','Take part in the Cipher Fight',s=>!!s.cfRew,1000000],
+ ['v2_old30','Veteran','Have an account for 30 days',()=>ME&&ME.created&&Date.now()-ME.created>30*864e5,100000]
+];
+try{NEWACH.forEach(a=>{if(!ACH.some(x=>x[0]===a[0]))ACH.push(a);});}catch(e){console.error('ach',e);}
+const unlocked=()=>TITLES.filter(t=>S&&S.ach&&S.ach[t[0]]);
+const titleName=id=>{const t=TITLES.find(x=>x[0]===id);return t?t[1]:'';};
+const rqT=renderQuests;
+renderQuests=function(){
+  const r=rqT.apply(this,arguments);
+  try{
+    const pg=document.getElementById('page');if(!pg||document.getElementById('ttlPanel'))return r;
+    const un=unlocked(),eq=S.ttl||'';
+    const d=document.createElement('div');d.className='panel';d.id='ttlPanel';d.style.marginTop='16px';
+    d.innerHTML='<h3>TITLES</h3><div class="small">Earn titles from achievements. Your equipped title shows next to your name on the season board.</div><div class="orow" style="flex-wrap:wrap;gap:6px;margin-top:8px"><button class="btn sm '+(!eq?'gold':'alt')+'" data-tt="">NONE</button>'+TITLES.map(t=>{const has=!!(S.ach&&S.ach[t[0]]);return '<button class="btn sm '+(eq===t[0]?'gold':has?'green':'alt')+'" data-tt="'+t[0]+'" '+(has?'':'disabled style="opacity:.45"')+'>'+E2(t[1])+(has?'':' 🔒')+'</button>';}).join('')+'</div>';
+    pg.appendChild(d);
+    d.querySelectorAll('[data-tt]').forEach(b=>b.onclick=()=>{S.ttl=b.dataset.tt;try{save(true);}catch(e){}renderQuests();});
+  }catch(e){console.error('ttl',e);}
+  return r;
+};
+
+/* ---------- F. seasons (weekly + monthly) ---------- */
+const TZ='America/Chicago';
+const cparts=ms=>{const f=new Intl.DateTimeFormat('en-US',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(ms)),o={};f.forEach(p=>o[p.type]=p.value);return {y:+o.year,m:+o.month,d:+o.day,wd:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].indexOf(o.weekday),h:+o.hour,mi:+o.minute};};
+const pad=n=>String(n).padStart(2,'0');
+const chiMidnight=(y,m,d)=>{let g=Date.UTC(y,m-1,d,6);const h=cparts(g).h;if(h===1)g-=3600000;else if(h===23)g+=3600000;return g;};
+function weekInfo(ms){const p=cparts(ms),mon=new Date(Date.UTC(p.y,p.m-1,p.d-p.wd));const nx=new Date(Date.UTC(p.y,p.m-1,p.d-p.wd+7));return {k:mon.getUTCFullYear()+'-'+pad(mon.getUTCMonth()+1)+'-'+pad(mon.getUTCDate()),end:chiMidnight(nx.getUTCFullYear(),nx.getUTCMonth()+1,nx.getUTCDate())};}
+function monthInfo(ms){const p=cparts(ms);const ny=p.m===12?p.y+1:p.y,nm2=p.m===12?1:p.m+1;return {k:p.y+'-'+pad(p.m),end:chiMidnight(ny,nm2,1)};}
+const cnt=()=>({o:+S.opens||0,w:+S.wins||0,c:+S.clicks||0,b:+S.bosses||0,g:+S.miniN||0});
+const pts=(a,b)=>Math.max(0,Math.floor((a.o-b.o)*3+(a.w-b.w)*20+(a.c-b.c)/200+(a.b-b.b)*50+(a.g-b.g)*2));
+let SND=jget('sc_snd',{w:{},m:{},b:{}});
+const saveSnd=()=>{const ks=o=>Object.keys(o).sort();ks(SND.w).slice(0,-3).forEach(k=>delete SND.w[k]);ks(SND.m).slice(0,-2).forEach(k=>delete SND.m[k]);jset('sc_snd',SND);};
+function seasonTick(){
+  try{
+    if(!me()||typeof S==='undefined'||!S)return;
+    const now=Date.now(),wi=weekInfo(now),mi=monthInfo(now),c=cnt();
+    let sn=S.sn;
+    if(!sn||typeof sn!=='object'){sn=S.sn={w:wi.k,wb:c,m:mi.k,mb:c,lw:0,lm:0};}
+    if(sn.w!==wi.k){sn.pw={k:sn.w,p:sn.lw||0};sn.w=wi.k;sn.wb=c;sn.lw=0;}
+    if(sn.m!==mi.k){sn.pm={k:sn.m,p:sn.lm||0};sn.m=mi.k;sn.mb=c;sn.lm=0;}
+    sn.lw=Math.max(sn.lw||0,pts(c,sn.wb));sn.lm=Math.max(sn.lm||0,pts(c,sn.mb));
+    const u=me();
+    (SND.w[wi.k]=SND.w[wi.k]||{})[u]=Math.max(SND.w[wi.k][u]||0,sn.lw);
+    (SND.m[mi.k]=SND.m[mi.k]||{})[u]=Math.max(SND.m[mi.k][u]||0,sn.lm);
+    claim('w');claim('m');
+  }catch(e){console.error('season',e);}
+}
+function claim(kind){
+  const sn=S.sn,p=kind==='w'?sn.pw:sn.pm;if(!p||!p.k||p.p<=0)return;
+  const ck=kind+'c';if(sn[ck]===p.k)return;
+  sn[ck]=p.k;
+  const board=Object.assign({},(kind==='w'?SND.w:SND.m)[p.k]||{});
+  board[me()]=Math.max(board[me()]||0,p.p);
+  const arr=Object.entries(board).sort((a,b)=>b[1]-a[1]);
+  const rank=arr.findIndex(e=>e[0]===me())+1;
+  if(arr.length<2||rank<1||rank>3)return;
+  const mult=kind==='m'?4:1,coins=Math.round(gift()*[30,15,8][rank-1]*mult),opens=[6,4,2][rank-1]*(kind==='m'?2:1);
+  S.coins+=coins;S.freeOpens=(S.freeOpens||0)+opens;S.snWon=(S.snWon||0)+1;if(rank===1)S.snFirst=(S.snFirst||0)+1;
+  try{updateStats();save(true);}catch(e){}
+  const place=['1st','2nd','3rd'][rank-1];
+  say('🏆 '+place+' place in last '+(kind==='w'?'week':'month')+"'s season! +"+(typeof fmt==='function'?fmt(coins):coins)+' coins and '+opens+' free opens!');
+  try{if(W.__notify)W.__notify('event','Season prize: '+place+' place!','You won '+(typeof fmt==='function'?fmt(coins):coins)+' coins and '+opens+' free opens.',{toast:false});}catch(e){}
+}
+setInterval(seasonTick,20000);setTimeout(seasonTick,7000);
+setInterval(()=>{try{
+  if(!me()||!S||!S.sn||!Net)return;
+  Net.pub('term','sn',{sn:1,u:me(),w:S.sn.w,wp:Math.min(5e6,S.sn.lw||0),m:S.sn.m,mp:Math.min(5e7,S.sn.lm||0),t:S.ttl||''});
+}catch(e){}},45000);
+const trS=termReceive;
+termReceive=function(d){
+  try{
+    if(d&&d.sn===1&&typeof d.u==='string'&&/^[\w .\-]{1,16}$/.test(d.u)&&typeof d.w==='string'&&/^\d{4}-\d\d-\d\d$/.test(d.w)&&/^\d{4}-\d\d$/.test(d.m||'')){
+      const wp=Math.max(0,Math.min(5e6,Math.floor(+d.wp)||0)),mp=Math.max(0,Math.min(5e7,Math.floor(+d.mp)||0));
+      (SND.w[d.w]=SND.w[d.w]||{})[d.u]=Math.max((SND.w[d.w]||{})[d.u]||0,wp);
+      (SND.m[d.m]=SND.m[d.m]||{})[d.u]=Math.max((SND.m[d.m]||{})[d.u]||0,mp);
+      SND.b[d.u]=TITLES.some(t=>t[0]===d.t)?d.t:'';
+      saveSnd();
+      return;
+    }
+  }catch(e){}
+  return trS.apply(this,arguments);
+};
+let SV={mode:'w'};
+function seasonPanel(){
+  const pg=document.getElementById('page');if(!pg||document.getElementById('snPanel')||!me())return;
+  seasonTick();
+  const wi=weekInfo(Date.now()),mi=monthInfo(Date.now()),isW=SV.mode==='w',inf=isW?wi:mi;
+  const board=Object.entries((isW?SND.w:SND.m)[inf.k]||{}).sort((a,b)=>b[1]-a[1]);
+  const mine=board.findIndex(e=>e[0]===me())+1;
+  const left=Math.max(0,inf.end-Date.now()),dd=Math.floor(left/864e5),hh=Math.floor(left/36e5)%24,mm=Math.floor(left/6e4)%60;
+  const medal=['🥇','🥈','🥉'];
+  const rows=board.slice(0,10).map((e,i)=>{const tn=titleName(e[0]===me()?S.ttl:SND.b[e[0]]);return '<tr'+(e[0]===me()?' style="background:rgba(255,200,0,.25)"':'')+'><td>'+(medal[i]||i+1)+'</td><td>'+E2(e[0])+(tn?' <span style="font-size:9px;background:#6c5ce7;color:#fff;border-radius:6px;padding:1px 5px">'+E2(tn)+'</span>':'')+'</td><td style="text-align:right">'+(typeof fmt==='function'?fmt(e[1]):e[1])+'</td></tr>';}).join('');
+  const d=document.createElement('div');d.className='panel';d.id='snPanel';d.style.marginTop='16px';
+  d.innerHTML='<h3>🏆 SEASON</h3><div class="orow" style="gap:6px"><button class="btn sm '+(isW?'gold':'alt')+'" data-sm="w">THIS WEEK</button><button class="btn sm '+(!isW?'gold':'alt')+'" data-sm="m">THIS MONTH</button><span class="small" style="margin-left:auto">Resets in <b>'+(dd?dd+'d ':'')+hh+'h '+mm+'m</b></span></div>'+
+   '<div class="small" style="margin:8px 0">Earn points by opening packs (3), winning battles (20), beating bosses (50), playing minigames (2) and clicking (1 per 200). Top 3 win prizes when the '+(isW?'week':'month')+' ends: '+(isW?'1st 30x gift + 6 free opens, 2nd 15x + 4, 3rd 8x + 2':'4x the weekly prizes')+'. Scores come from players who were online.</div>'+
+   '<table class="tbl" style="width:100%"><tr><th>#</th><th>PLAYER</th><th style="text-align:right">POINTS</th></tr>'+(rows||'<tr><td colspan="3" class="small">No scores yet. Go earn some!</td></tr>')+'</table>'+
+   '<div class="small" style="margin-top:6px">You: <b>'+(isW?(S.sn&&S.sn.lw||0):(S.sn&&S.sn.lm||0))+'</b> points'+(mine?' (rank <b>'+mine+'</b>)':'')+'</div>';
+  pg.appendChild(d);
+  d.querySelectorAll('[data-sm]').forEach(b=>b.onclick=()=>{SV.mode=b.dataset.sm;if(cur==='board')renderBoard();});
+}
+const rbS=renderBoard;
+renderBoard=function(){const r=rbS.apply(this,arguments);try{seasonPanel();}catch(e){console.error('season panel',e);}return r;};
+
+/* backup button also counts as a backup for the achievement */
+document.addEventListener('click',e=>{if(e.target&&e.target.id==='bkBtn')setTimeout(()=>{try{S.bk=1;save(true);}catch(x){}},500);},true);
+
+/* tell the loading screen the game is up */
+setTimeout(()=>{try{if(W.__boot)W.__boot.set(100,'Ready!');}catch(e){}},0);
+})();
+</script>
+
+<script>
+/* ===== OMEGA THRONE: new design ===== */
+(function(){
+'use strict';
+const KEY='ew16/Omega Throne';let url=null;
+function make(){
+  const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');
+  const R=(a,b,w,h,col)=>{x.fillStyle=col;x.fillRect(a,b,w,h);};
+  const O='#1b1030';
+  /* outline-first helper: draw outline rect then fill */
+  const B=(a,b,w,h,col)=>{R(a-1,b-1,w+2,h+2,O);R(a,b,w,h,col);};
+  /* back (tall, arched top) */
+  B(19,7,26,36,'#6a3fc4');R(21,9,22,32,'#8454e0');R(21,9,22,3,'#a77cf5');
+  B(23,3,18,6,'#6a3fc4');R(25,4,14,4,'#8454e0');
+  /* gold trim on back */
+  R(19,7,2,36,'#f2c230');R(43,7,2,36,'#c99a14');R(23,3,18,1,'#f2c230');
+  /* crown gem */
+  B(30,10,4,5,'#e04cff');R(31,11,2,2,'#ffd6ff');
+  /* seat cushion */
+  B(17,38,30,9,'#c0392b');R(19,39,26,2,'#e8604f');R(19,43,26,3,'#8e2a20');
+  /* armrests */
+  B(11,30,8,18,'#f2c230');R(12,31,3,16,'#ffe27a');R(16,31,2,16,'#c99a14');
+  B(45,30,8,18,'#f2c230');R(46,31,3,16,'#ffe27a');R(50,31,2,16,'#c99a14');
+  B(10,27,10,4,'#ffd84d');B(44,27,10,4,'#ffd84d');
+  /* front + legs */
+  B(15,47,34,6,'#f2c230');R(16,48,32,2,'#ffe27a');R(16,51,32,1,'#c99a14');
+  B(13,53,8,6,'#c99a14');B(43,53,8,6,'#c99a14');
+  /* floor shadow */
+  R(10,60,44,2,'rgba(0,0,0,.18)');
+  /* floating amethysts */
+  const gem=(a,b)=>{R(a-1,b-3,4,8,O);R(a-3,b-1,8,4,O);R(a,b-2,2,6,'#c46bff');R(a-2,b,6,2,'#c46bff');R(a,b,2,2,'#f3d0ff');};
+  gem(6,10);gem(57,16);gem(55,4);
+  return c.toDataURL('image/png');
+}
+function get(){if(!url)url=make();return url;}
+const s0=spriteURL;
+spriteURL=function(k){
+  try{if(k===KEY||(k&&k.key===KEY)||(k&&k.name==='Omega Throne'&&k.pack&&/ew16/.test(k.key||'')))return get();}catch(e){}
+  return s0.apply(this,arguments);
+};
+window.__thrOk=()=>get();
+try{if(typeof SPR!=='undefined')SPR[KEY]=get();}catch(e){}
+})();
+</script>
+
+<script>
+/* ===== restore button: small link at the very bottom of the sign-in screen ===== */
+(function(){
+function place(){
+  try{
+    const b=document.getElementById('goRestore'),auth=document.getElementById('auth');
+    if(!b||!auth)return;
+    b.className='';b.style.cssText='background:none;border:0;box-shadow:none;color:inherit;opacity:.55;font:inherit;font-size:12px;text-decoration:underline;cursor:pointer;padding:6px;margin:14px auto 0;display:block;text-transform:none;letter-spacing:0';
+    b.textContent='Restore from backup file';
+    let host=document.getElementById('rsBottom');
+    if(!host){host=document.createElement('div');host.id='rsBottom';host.style.cssText='text-align:center;width:100%';
+      const st=auth.querySelector('.stack');(st&&st.parentNode||auth).appendChild(host);}
+    if(b.parentNode!==host)host.appendChild(b);
+    const fi=b.nextElementSibling;
+  }catch(e){}
+}
+place();setTimeout(place,1500);setTimeout(place,4000);
+})();
+</script>
+
+<script>
+/* ===== REDRAWN SUBS (throne style) ===== */
+/* shared drawing code for redesigned subs (used by add-on and by preview) */
+(function(root){
+const O='#1b1030';
+function mk(){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');
+ const R=(a,b,w,h,col)=>{x.fillStyle=col;x.fillRect(a,b,w,h);};
+ const P=(a,b,col)=>R(a,b,1,1,col);
+ const disc=(cx,cy,r,col,fn)=>{for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){if(i*i+j*j<=r*r+r*0.6)P(cx+i,cy+j,fn?fn(i,j,r):col);}};
+ const ell=(cx,cy,rx,ry,col)=>{for(let j=-ry;j<=ry;j++)for(let i=-rx;i<=rx;i++){if((i*i)/(rx*rx)+(j*j)/(ry*ry)<=1.04)P(cx+i,cy+j,typeof col==='function'?col(i,j):col);}};
+ const outl=(draw)=>{ /* outline by drawing shape expanded: use shadow trick */
+  const t=document.createElement('canvas');t.width=t.height=64;const tx=t.getContext('2d');
+  const sv=x;draw();};
+ return {c,x,R,P,disc,ell};}
+const shade=(i,j,r,base,hi,lo)=>{const d=(i+j)/(r*1.4);return d<-0.55?hi:d>0.55?lo:base;};
+function outlineAll(c){ /* add dark outline around all opaque pixels */
+  const x=c.getContext('2d'),img=x.getImageData(0,0,64,64),d=img.data,o=new Uint8ClampedArray(d);
+  const A=(i,j)=>i<0||j<0||i>63||j>63?0:d[(j*64+i)*4+3];
+  for(let j=0;j<64;j++)for(let i=0;i<64;i++){
+    if(A(i,j)>30)continue;
+    if(A(i-1,j)>30||A(i+1,j)>30||A(i,j-1)>30||A(i,j+1)>30){const k=(j*64+i)*4;o[k]=0x1b;o[k+1]=0x10;o[k+2]=0x30;o[k+3]=255;}
+  }
+  img.data.set(o);x.putImageData(img,0,0);
+}
+const ART={};
+/* ---- coins ---- */
+function coin(sym,body,rim,light,dark,symCol){
+  return ()=>{const m=mk(),{c,R,P,disc}=m;
+   disc(32,32,26,0,(i,j,r)=>{const d=Math.hypot(i,j);return d>r-2.2?rim:shade(i,j,r,body,light,dark)});
+   /* inner ring */
+   for(let a=0;a<360;a+=2){const rad=a*Math.PI/180;P(Math.round(32+Math.cos(rad)*19),Math.round(32+Math.sin(rad)*19),dark);}
+   sym(m,symCol||light);
+   /* shine */
+   R(14,16,6,2,'#ffffffaa');R(14,18,2,4,'#ffffffaa');
+   outlineAll(c);return c.toDataURL();};
+}
+const star=(m,col)=>{const {P,R}=m;const pts=[];const cx=32,cy=33;
+ for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k%2?6:15;pts.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r]);}
+ fillPoly(m,pts,col);};
+function fillPoly(m,pts,col){const {P}=m;let y0=64,y1=0;pts.forEach(p=>{y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1]);});
+ for(let y=Math.floor(y0);y<=y1;y++)for(let x=0;x<64;x++){let ins=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const a=pts[i],b=pts[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])ins=!ins;}if(ins)P(x,y,col);}}
+ART['ew15/Star Coin']=coin(star,'#f2c230','#c99a14','#ffe27a','#d9a514','#fff3b0');
+ART['ew16/Halo Chip']=coin((m,col)=>{const {R,P,ell}=m;
+  /* tiny angel: head + halo + wings */
+  m.disc(32,36,7,'#fff1d6');R(26,35,2,2,'#1b1030');R(36,35,2,2,'#1b1030');R(30,40,4,1,'#c98a6a');
+  for(let a=0;a<360;a+=6){const r=a*Math.PI/180;R(Math.round(32+Math.cos(r)*10),Math.round(25+Math.sin(r)*3),2,1,'#ffd84d');}
+  R(14,34,8,3,'#fff');R(16,37,6,2,'#fff');R(42,34,8,3,'#fff');R(42,37,6,2,'#fff');
+ },'#f4f1ff','#b7a8e8','#ffffff','#d3c9f5');
+ART['ew6/Moon Chip']=coin((m)=>{const {R,P}=m;
+  /* crescent */
+  for(let j=-14;j<=14;j++)for(let i=-14;i<=14;i++){const a=Math.hypot(i,j)<=13,b=Math.hypot(i-6,j-2)<=11;if(a&&!b)P(32+i,32+j,'#ffe27a');}
+  R(42,20,2,2,'#fff');R(46,26,2,2,'#fff');R(40,40,2,2,'#fff');
+ },'#4b2a8c','#26134d','#6d44bd','#37206b');
+ART['ew12/Spark Chip']=coin((m)=>{const pts=[[36,14],[22,34],[31,34],[26,51],[43,28],[33,28],[40,14]];fillPoly(m,pts,'#fff27a');
+  fillPoly(m,[[36,17],[26,32],[34,32],[30,44],[40,28],[31,28],[36,17]].map(p=>[p[0]-1,p[1]]),'#ffd21f');
+ },'#2a6fdc','#143f8f','#5ea0ff','#1d52b3');
+ART['ew11/Ghost Coin']=coin((m)=>{const {R,P}=m;
+  m.disc(32,30,11,'#f2f6ff');R(21,30,22,16,'#f2f6ff');
+  for(let k=0;k<4;k++)R(21+k*6,44+(k%2?0:3),6,3+(k%2?0:0),'#f2f6ff');
+  R(21,44,22,2,'#f2f6ff');R(26,28,4,6,'#1b1030');R(35,28,4,6,'#1b1030');R(30,38,5,3,'#1b1030');
+  R(21,38,3,2,'#cfd9ee');R(40,38,3,2,'#cfd9ee');
+ },'#2e9d8a','#145b4f','#58d3bd','#1f7c6b');
+ART['ew7/Warp Coin']=coin((m)=>{const {P,R}=m;
+  for(let t=0;t<260;t+=1){const a=t*0.09,r=1.2+t*0.055;const x=Math.round(32+Math.cos(a)*r),y=Math.round(32+Math.sin(a)*r);R(x,y,2,2,t%24<12?'#e9d3ff':'#b57dff');}
+  R(31,31,3,3,'#fff');
+ },'#3a1d78','#1c0e45','#5f35b5','#2b1560');
+ART['ew3/Violet Chip']=coin((m)=>{const pts=[[32,13],[48,28],[32,52],[16,28]];fillPoly(m,pts,'#e6c6ff');
+  fillPoly(m,[[32,13],[48,28],[32,28]],'#f7e6ff');fillPoly(m,[[32,28],[48,28],[32,52]],'#b983f5');fillPoly(m,[[16,28],[32,28],[32,52]],'#cfa0fb');
+ },'#7a3fd1','#3d1c78','#a068f0','#5a2ca3');
+ART['ew15/Mint Chip']=coin((m)=>{const {R,P}=m;
+  /* mint leaf */
+  fillPoly(m,[[32,12],[44,26],[42,42],[32,52],[22,42],[20,26]],'#6ef0a4');
+  fillPoly(m,[[32,14],[43,26],[41,41],[32,50],[32,14]],'#3fcf7f');
+  R(32,16,1,34,'#1b8a52');for(let k=0;k<4;k++){R(33+k,24+k*6,5-k,1,'#1b8a52');R(27-(3-k),24+k*6,5-k,1,'#1b8a52');}
+ },'#d8a620','#8a6a00','#ffe27a','#b8860b');
+/* ---- stones ---- */
+function stone(body,hi,lo,deco){return ()=>{const m=mk(),{c,R,P,ell}=m;
+  ell(24,40,17,13,(i,j)=>{const d=(i*0.7+j*1.0)/16;return d<-0.45?hi:d>0.45?lo:body});
+  ell(41,33,14,11,(i,j)=>{const d=(i*0.7+j*1.0)/13;return d<-0.45?hi:d>0.45?lo:body});
+  deco(m);outlineAll(c);return c.toDataURL();};}
+ART['elite_c5/Void Pebble']=stone('#3a2a66','#5b44a0','#241845',(m)=>{const {R,P}=m;
+  for(let k=0;k<14;k++){R(34+k,26+Math.round(Math.sin(k/2)*3)+k/2|0,2,2,'#d9a8ff');}
+  R(16,34,2,2,'#e8cfff');R(26,46,2,2,'#c58bff');R(46,38,2,2,'#e8cfff');R(20,28,3,1,'#8a6fd0');});
+ART['ew1/Void Pebble']=stone('#4a2f78','#6e49a8','#2d1b4d',(m)=>{const {R}=m;
+  [[18,34],[30,44],[40,28],[46,38],[24,30],[36,36]].forEach(p=>{R(p[0],p[1],2,2,'#f3d9ff');R(p[0]-1,p[1]+0,1,2,'#b98cff');R(p[0]+2,p[1],1,2,'#b98cff');});});
+ART['ew2/Black Pebble']=stone('#2a2a3a','#5a5a74','#12121c',(m)=>{const {R}=m;
+  R(14,32,7,2,'#ffffff99');R(14,34,2,3,'#ffffff99');R(37,26,6,2,'#ffffff77');R(37,28,2,3,'#ffffff77');R(28,46,6,1,'#7a7a96');});
+ART['ew14/Abyss Pebble']=stone('#2f66c4','#6da3f5','#1b3f85',(m)=>{const {R}=m;
+  R(14,32,7,2,'#e6f2ff');R(14,34,2,3,'#e6f2ff');R(37,26,6,2,'#dbeaff');
+  /* water ripple */
+  for(let a=0;a<360;a+=5){const r=a*Math.PI/180;m.R(Math.round(32+Math.cos(r)*26),Math.round(52+Math.sin(r)*5),1,1,'#8fd0ff');}
+  R(28,56,8,1,'#8fd0ff');});
+/* ---- others ---- */
+ART['ew2/Smoked Glass']=()=>{const m=mk(),{c,R,P}=m;
+  fillPoly(m,[[14,16],[48,10],[52,46],[18,52]],'#6b6f86');
+  fillPoly(m,[[17,19],[46,14],[49,43],[20,48]],'#8a8fa8');
+  fillPoly(m,[[20,22],[30,20],[22,40],[20,42]],'#c9cde0');
+  R(32,24,3,14,'#ffffff55');R(38,22,2,18,'#ffffff33');
+  fillPoly(m,[[46,14],[52,46],[44,42]],'#4d5066');
+  R(14,56,38,2,'#00000030');outlineAll(c);return c.toDataURL();};
+ART['ew3/Small Geode']=()=>{const m=mk(),{c,R,P,ell}=m;
+  ell(32,36,23,19,(i,j)=>{const d=(i+j)/30;return d<-0.45?'#9a8aa8':d>0.45?'#4f4260':'#74678a'});
+  ell(32,37,16,12,'#2a1650');
+  ell(32,37,13,9,'#4a2a8c');
+  /* crystals */
+  const cr=(x,y,h,col,hi)=>{fillPoly(m,[[x,y],[x+3,y-h],[x+6,y]],col);fillPoly(m,[[x+3,y-h],[x+6,y],[x+3,y]],hi);};
+  cr(22,44,12,'#b57dff','#8a52e0');cr(28,45,16,'#d6a8ff','#a06fe8');cr(35,45,13,'#b57dff','#8a52e0');cr(41,44,9,'#cf9bff','#9a60e8');
+  R(30,32,1,3,'#fff');R(15,22,6,2,'#ffffffaa');
+  outlineAll(c);return c.toDataURL();};
+ART['ew11/Haggle Bell']=()=>{const m=mk(),{c,R,P,ell}=m;
+  /* bell body */
+  fillPoly(m,[[26,16],[38,16],[44,40],[50,48],[14,48],[20,40]],'#f2c230');
+  fillPoly(m,[[26,16],[30,16],[26,40],[20,48],[14,48],[20,40]],'#ffe27a');
+  fillPoly(m,[[38,16],[44,40],[50,48],[44,48],[38,40]],'#c99a14');
+  R(14,48,36,4,'#d9a514');R(14,48,36,1,'#ffe27a');
+  /* top loop + ribbon */
+  R(29,10,6,6,'#c99a14');R(31,12,2,2,'#1b1030');R(28,8,8,2,'#8a52e0');R(24,4,6,4,'#b57dff');R(34,4,6,4,'#b57dff');
+  /* clapper */
+  ell(32,56,4,4,'#8a6a00');R(30,55,2,2,'#ffe27a');
+  /* purple band */
+  R(21,34,22,3,'#8a52e0');R(21,34,22,1,'#b57dff');
+  outlineAll(c);return c.toDataURL();};
+ART['ew7/Tiny Singularity']=()=>{const m=mk(),{c,R,P,ell}=m;
+  /* accretion ring back */
+  for(let a=180;a<=360;a+=2){const r=a*Math.PI/180;R(Math.round(32+Math.cos(r)*26),Math.round(32+Math.sin(r)*8),2,2,'#c58bff');}
+  m.disc(32,32,12,'#0b0618');m.disc(32,32,12,0,(i,j,r)=>Math.hypot(i,j)>r-1.5?'#3a1d78':'#0b0618');
+  /* ring front */
+  for(let a=0;a<=180;a+=2){const r=a*Math.PI/180;R(Math.round(32+Math.cos(r)*26),Math.round(32+Math.sin(r)*8),2,2,a%12<6?'#ffe6ff':'#ff9be0');}
+  [[10,12],[52,14],[48,50],[12,48],[30,8]].forEach(p=>{R(p[0],p[1],2,2,'#fff');R(p[0]-1,p[1]+0,1,2,'#b98cff');R(p[0]+2,p[1],1,2,'#b98cff');});
+  outlineAll(c);return c.toDataURL();};
+ART['rb_relics/Ash Pile']=()=>{const m=mk(),{c,R,P,ell}=m;
+  fillPoly(m,[[6,54],[16,40],[24,32],[32,26],[40,32],[48,40],[58,54]],'#8d8d9a');
+  fillPoly(m,[[6,54],[16,40],[24,32],[30,38],[26,54]],'#b4b4c2');
+  fillPoly(m,[[40,32],[48,40],[58,54],[44,54],[38,40]],'#6a6a78');
+  R(6,52,52,4,'#6a6a78');
+  /* embers + charred bits */
+  [[22,46,'#ff8a1f'],[34,44,'#ffb347'],[42,48,'#ff5a1f'],[28,38,'#ff8a1f']].forEach(p=>{R(p[0],p[1],3,3,p[2]);R(p[0]+1,p[1]+1,1,1,'#fff1b0');});
+  R(18,48,5,2,'#3a3a46');R(44,44,5,2,'#3a3a46');
+  /* smoke wisp */
+  [[30,18],[32,14],[31,10],[33,6]].forEach(p=>R(p[0],p[1],3,3,'#cfd0dc'));
+  outlineAll(c);return c.toDataURL();};
+ART['minecraft/Creeper']=()=>{const m=mk(),{c,R,P}=m;
+  const G=['#4fae3b','#5cc447','#3f9630','#6bd651'];
+  const rnd=(i,j)=>G[((i*7+j*13+((i^j)*5))>>1)&3];
+  const g=(x,y,w,h)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)P(i,j,rnd(i,j));};
+  g(18,4,28,26);g(22,30,20,18);g(20,48,10,12);g(34,48,10,12);
+  /* face */
+  R(23,12,6,7,'#111');R(35,12,6,7,'#111');R(28,19,8,10,'#111');R(25,25,4,8,'#111');R(35,25,4,8,'#111');
+  /* shade */
+  R(44,6,2,24,'#2f7a24');R(40,32,2,16,'#2f7a24');R(28,56,2,4,'#2f7a24');R(42,56,2,4,'#2f7a24');
+  R(19,5,8,2,'#8ee872');
+  outlineAll(c);return c.toDataURL();};
+root.__SUBS2=ART;
+})(window);
+
+(function(){
+const cache={};
+function get(k){if(cache[k])return cache[k];try{cache[k]=window.__SUBS2[k]();}catch(e){cache[k]=null;}return cache[k];}
+const s1=spriteURL;
+spriteURL=function(k){
+  if(typeof k==='string'&&window.__SUBS2&&window.__SUBS2[k]){const u=get(k);if(u)return u;}
+  return s1.apply(this,arguments);
+};
+try{if(typeof SPR!=='undefined')for(const k in window.__SUBS2){const u=get(k);if(u)SPR[k]=u;}}catch(e){}
+})();
+</script>
 </body>
 </html>
