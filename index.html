@@ -7158,5 +7158,130 @@ renderGames=function(){const r=prevG.apply(this,arguments);
  return r;};
 })();
 </script>
+<script>
+/* CIPHER STORY + AUTO RELOAD */
+(function(){
+'use strict';
+/* ---- auto reload 10 min before the fight ---- */
+const loadedAt=Date.now();
+setInterval(()=>{try{
+ const T=nextSaturday(),now=Date.now(),key='sc_fr_'+T;
+ if(window.__rl||now<T-600000||now>=T||loadedAt>=T-600000)return;
+ let done=null;try{done=localStorage.getItem(key);}catch(e){}
+ if(done)return;
+ window.__rl=1;
+ try{toast('Reloading in 10 seconds to load the latest update for the Cipher Fight...','good');}catch(e){}
+ setTimeout(()=>{try{save(true);}catch(e){}try{localStorage.setItem(key,'1');}catch(e){}location.reload();},10000);
+}catch(e){}},1000);
+
+/* ---- 5 extra minutes of story, part of the event (after the finale) ---- */
+const origRun=window.runCipherFinale,origRunning=window.cipherFinaleRunning;
+if(typeof origRun!=='function')return;
+let SG=null;
+window.cipherFinaleRunning=()=>!!SG||origRunning();
+window.runCipherFinale=function(test){
+ if(SG||origRunning())return;
+ SG=1;
+ return Promise.resolve().then(()=>origRun(test)).catch(e=>console.error(e)).then(()=>story(!!test)).catch(e=>console.error(e)).then(()=>{SG=null;});
+};
+const st=document.createElement('style');st.textContent=`#cs{position:fixed;inset:0;z-index:2147479000;background:#000;overflow:hidden;font-family:system-ui,sans-serif;opacity:0;transition:opacity 1.2s}
+#cs canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#csBox{position:absolute;left:50%;bottom:5vh;transform:translateX(-50%);width:min(820px,92vw);background:#000d;border:3px solid #ffd400;border-radius:16px;padding:14px 20px;min-height:96px;z-index:3;color:#ffe45c;font:700 clamp(16px,2.5vw,24px) system-ui}
+#csBox b{color:#ffd400;letter-spacing:3px;display:block;font-size:.7em;margin-bottom:4px}
+#csTitle{position:absolute;top:5vh;left:0;right:0;text-align:center;color:#ffd400;font:900 clamp(18px,3.4vw,34px) system-ui;letter-spacing:6px;text-shadow:0 0 14px #f00;z-index:3;transition:opacity .8s}
+#csSkip{position:absolute;top:8px;right:8px;z-index:5;opacity:.5;font-size:11px;background:#000;color:#fff;border:1px solid #fff;cursor:pointer}`;
+document.head.appendChild(st);
+window.__cipherStory=(t)=>story(t);
+const SC=[
+ {n:'THE THRONE ROOM',k:'throne',L:[
+  "Welcome to the throne room. Mind the carpet. It is made of... never mind what it is made of.",
+  "You are probably wondering how I got here. Everyone does.",
+  "Once, I was only a shape on a wall. A doodle in a forgotten corner of someone's mind.",
+  "Then YOU came along. Millions of clicks. Every tap, a tiny knock on the door of reality.",
+  "Do you know what happens when enough people knock on the same door?",
+  "It opens."]},
+ {n:'THE TROPHY HALL',k:'hall',L:[
+  "This is my trophy hall. Every sub you ever collected is in here. I took them.",
+  "Well. I borrowed them. Indefinitely.",
+  "The common ones are on the bottom shelf. Nobody dusts the bottom shelf.",
+  "The rare ones are near the window. I like to watch them shimmer.",
+  "The Chroma ones? In my bedroom. Do not ask.",
+  "I never found an Omega one, though. Those are... difficult. They bite."]},
+ {n:'THE WINDOW',k:'window',L:[
+  "Look out the window. See that tiny blue dot? That is where all your clicks come from.",
+  "I have watched you since level one. The first coin. The first pack. The first rebirth.",
+  "You are very consistent. It is... almost sweet.",
+  "A long time ago someone built the machine you just broke. They said it was to keep me out.",
+  "They never asked why I wanted in. Maybe I was lonely. Have you thought of that?",
+  "Hm. Forget I said that. Villains do not get lonely."]},
+ {n:'THE DUNGEON',k:'dungeon',L:[
+  "Down here is where I keep the ones who tried to leave. Hello, Gerald!",
+  "Gerald is a skeleton. He tried to leave in the year 1999. He is doing great.",
+  "Do not worry. Your cell has a lovely view. Of a wall. A very nice wall.",
+  "Nobody is stuck forever. Eventually the door opens. Maybe. If I get bored.",
+  "I wonder what happens if everyone clicks at once. Purely out of curiosity.",
+  "Do you hear that? That is the sound of something very large waking up."]},
+ {n:'THE THRONE, AGAIN',k:'throne2',L:[
+  "The game is different now. Your coins are still yours. Your subs are still yours. Probably.",
+  "But the castle is mine. And there are rooms in it you have not seen yet.",
+  "Keep clicking, little clickers. Keep knocking. I will be right here, listening.",
+  "...Goodnight. Do not let the bats bite. They do not bite. Probably."]}
+];
+function story(test){return new Promise(resolve=>{
+ const sp=+window.__SG_SPEED||1,TOTAL=300/sp;
+ const lines=[];SC.forEach((s,si)=>s.L.forEach((t,li)=>lines.push({si,t,first:li===0})));
+ const wts=lines.map(l=>3+l.t.length*.05),sum=wts.reduce((a,b)=>a+b,0);
+ let acc=0;lines.forEach((l,i)=>{l.s=acc;acc+=wts[i]/sum*TOTAL;l.e=acc;});
+ const root=document.createElement('div');root.id='cs';
+ root.innerHTML='<canvas></canvas><div id="csTitle"></div><div id="csBox"><b>CIPHER</b><span id="csT"></span></div>'+(test?'<button id="csSkip">SKIP (TEST)</button>':'');
+ document.documentElement.appendChild(root);
+ try{const a=document.getElementById('app');if(a)a.inert=true;}catch(e){}
+ requestAnimationFrame(()=>root.style.opacity=1);
+ const cv=root.querySelector('canvas'),g=cv.getContext('2d');let W,H;const fit=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight;};fit();addEventListener('resize',fit);
+ let keys=[];try{keys=Object.keys(ITEMS).filter(k=>/^(?!hidden|shop)/.test(k));}catch(e){}
+ const imgs=[];for(let i=0;i<18&&keys.length;i++){const k=keys[(i*53+7)%keys.length],im=new Image();try{im.src=spriteURL(k);}catch(e){}imgs.push(im);}
+ let t0=Date.now(),cur=-1,done=false,raf=0,shift=0;
+ const tri=(x,y,r,col)=>{g.beginPath();for(let i=0;i<3;i++){const a=-Math.PI/2+i*2.094;g.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r);}g.closePath();g.fillStyle=col;g.fill();g.lineWidth=3;g.strokeStyle='#7a5a00';g.stroke();};
+ const bg={
+  throne:(t)=>{const s=g.createLinearGradient(0,0,0,H);s.addColorStop(0,'#14001f');s.addColorStop(1,'#5a1030');g.fillStyle=s;g.fillRect(0,0,W,H);
+   g.fillStyle='#8a1030';g.fillRect(W*.4,H*.35,W*.2,H*.65);for(let i=0;i<2;i++){g.fillStyle='#2a1038';g.fillRect(W*(.12+i*.7),H*.1,W*.08,H*.9);g.fillStyle='rgba(255,160,50,'+(.5+Math.sin(t*6+i)*.15)+')';g.beginPath();g.arc(W*(.16+i*.7),H*.22,14,0,7);g.fill();}
+   g.fillStyle='#3a1550';g.fillRect(W*.43,H*.3,W*.14,H*.45);g.fillStyle='#ffd21f';g.fillRect(W*.43,H*.3,W*.14,6);},
+  throne2:(t)=>{bg.throne(t);g.fillStyle='rgba(0,0,0,.35)';g.fillRect(0,0,W,H);},
+  hall:(t)=>{g.fillStyle='#120a1c';g.fillRect(0,0,W,H);for(let r=0;r<3;r++){const y=H*(.25+r*.18);g.fillStyle='#4a2a14';g.fillRect(W*.06,y+H*.07,W*.88,8);for(let i=0;i<6;i++){const im=imgs[(r*6+i)%Math.max(1,imgs.length)];if(im&&im.complete&&im.naturalWidth){g.imageSmoothingEnabled=false;g.drawImage(im,W*(.1+i*.14),y-H*.03+Math.sin(t*2+i)*2,H*.1,H*.1);}}}},
+  window:(t)=>{g.fillStyle='#05030c';g.fillRect(0,0,W,H);g.fillStyle='#fff8';for(let i=0;i<90;i++)g.fillRect((i*131.7)%W,(i*77.3)%H,2,2);
+   g.fillStyle='#1f6fe0';g.beginPath();g.arc(W*.72,H*.4,Math.min(W,H)*.1,0,7);g.fill();g.fillStyle='#2fb26a';g.beginPath();g.arc(W*.7,H*.38,Math.min(W,H)*.04,0,7);g.fill();
+   g.strokeStyle='#2a2038';g.lineWidth=14;g.strokeRect(W*.1,H*.08,W*.8,H*.62);g.beginPath();g.moveTo(W*.5,H*.08);g.lineTo(W*.5,H*.7);g.moveTo(W*.1,H*.39);g.lineTo(W*.9,H*.39);g.stroke();},
+  dungeon:(t)=>{g.fillStyle='#08070c';g.fillRect(0,0,W,H);g.fillStyle='#1a1822';for(let i=0;i<5;i++)g.fillRect(0,H*i*.2,W,3);
+   g.fillStyle='rgba(255,150,40,'+(.35+Math.random()*.1)+')';g.beginPath();g.arc(W*.12,H*.3,60,0,7);g.fill();
+   g.fillStyle='#8a8a94';for(let i=0;i<14;i++)g.fillRect(W*.15+i*W*.05,H*.1,6,H*.6);g.fillRect(W*.15,H*.3,W*.7,6);g.fillRect(W*.15,H*.6,W*.7,6);
+   const sx=W*.78,sy=H*.62;g.fillStyle='#e8e0d0';g.beginPath();g.arc(sx,sy-30,16,0,7);g.fill();g.fillRect(sx-10,sy-14,20,34);g.fillStyle='#000';g.fillRect(sx-8,sy-34,5,6);g.fillRect(sx+3,sy-34,5,6);}
+ };
+ const setLine=(i)=>{cur=i;const l=lines[i];if(l.first){const ti=root.querySelector('#csTitle');ti.textContent=SC[l.si].n;ti.style.opacity=1;setTimeout(()=>{ti.style.opacity=0;},3500/sp+1500);}};
+ function frame(){
+  if(done)return;
+  const el=(Date.now()-t0)/1000+shift;
+  if(el>=TOTAL){end();return;}
+  let i=lines.findIndex(l=>el>=l.s&&el<l.e);if(i<0)i=lines.length-1;
+  if(i!==cur)setLine(i);
+  const l=lines[cur],p=(el-l.s)/Math.max(.1,(l.e-l.s)),n=Math.min(l.t.length,Math.floor(p*l.t.length*2.2+1));
+  root.querySelector('#csT').textContent=l.t.slice(0,n);
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);
+  bg[SC[l.si].k](el);
+  // cipher
+  const cx=W*(SC[l.si].k==='window'?.3:.5),cy=H*.28+Math.sin(el*1.6)*10,r=Math.min(W,H)*.14;
+  g.save();g.shadowColor='#ffd21f';g.shadowBlur=30;tri(cx,cy,r,'#ffd21f');g.restore();
+  g.fillStyle='#fff';g.beginPath();g.ellipse(cx,cy+r*.12,r*.28,r*.2,0,0,7);g.fill();g.fillStyle='#000';g.beginPath();g.arc(cx+Math.sin(el*.7)*r*.08,cy+r*.12,r*.09,0,7);g.fill();
+  g.fillStyle='#111';const mo=(n<l.t.length)?Math.abs(Math.sin(el*14))*r*.1:2;g.fillRect(cx-r*.18,cy+r*.5,r*.36,3+mo);
+  const v=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.75);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.65)');g.fillStyle=v;g.fillRect(0,0,W,H);
+  const fo=Math.max(0,(el-(TOTAL-2.5))/2.5);if(fo>0){g.fillStyle='rgba(0,0,0,'+fo+')';g.fillRect(0,0,W,H);}
+  raf=requestAnimationFrame(frame);
+ }
+ function end(){if(done)return;done=true;cancelAnimationFrame(raf);removeEventListener('resize',fit);
+  root.style.opacity=0;setTimeout(()=>{root.remove();try{const a=document.getElementById('app');if(a)a.inert=false;}catch(e){}resolve();},600);}
+ const sk=root.querySelector('#csSkip');if(sk)sk.onclick=()=>{shift=TOTAL;};
+ raf=requestAnimationFrame(frame);
+});}
+})();
+</script>
 </body>
 </html>
