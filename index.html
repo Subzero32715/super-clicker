@@ -7099,5 +7099,63 @@ renderSettings=function(){
  return r;};
 })();
 </script>
+<script>
+/* LUCK + GAMES HUB */
+(function(){
+const st=document.createElement('style');st.textContent=`
+.luckBar{margin:10px 0 14px;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#1f1a3a,#2b2250);border:2px solid #ffd21f55;color:#fff;box-shadow:0 4px 14px #0004}
+.luckBar .lt{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.luckBar .lt b{font-size:13px;letter-spacing:1.5px;color:#ffd21f}
+.luckBar .lt big{font-size:28px;font-weight:900;color:#7dffb0;text-shadow:0 0 10px #3cff8a66}
+.luckBar .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.luckBar .chip{font-size:11px;padding:4px 8px;border-radius:99px;background:#ffffff14;border:1px solid #ffffff22}
+.luckBar .chip.on{background:#ffd21f26;border-color:#ffd21f;color:#ffe680}
+.luckBar .pbar{height:7px;border-radius:9px;background:#0006;margin-top:9px;overflow:hidden}
+.luckBar .pbar i{display:block;height:100%;background:linear-gradient(90deg,#8a5cff,#ff5ad1);transition:width .4s}
+.luckBar .ps{font-size:11px;color:#d6d0ff;margin-top:5px;padding-bottom:2px}.luckBar .small{color:#cfc8ff!important}.luckBar{overflow:hidden}
+.gcard{transition:transform .15s,box-shadow .15s}.gcard:hover{transform:translateY(-4px) scale(1.02);box-shadow:0 8px 22px #0005}
+.gtools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.gtools input{padding:8px 12px;border-radius:99px;border:2px solid #ffffff26;background:#0003;color:inherit;min-width:140px}
+.gtools .gchip{padding:7px 13px;border-radius:99px;border:2px solid #ffffff26;background:#0002;color:inherit;cursor:pointer;font-weight:700;font-size:12px}
+.gtools .gchip.on{background:#ffd21f;color:#222;border-color:#ffd21f}
+`;document.head.appendChild(st);
+function luckInfo(){
+ const up=(S&&S.up)||{};let rb=0;try{rb=+rbLuck()||0;}catch(e){}
+ const base=1+0.1*(up.luck||0)+rb+0.15*(up.eluck||0);
+ const tmp=Date.now()<LUCK.until?LUCK.x:1;
+ const hi=tmp*base*(base>1?base:1);
+ let gold=false;try{gold=!!goldEvent();}catch(e){}
+ return {base,tmp,hi,gold,pity:(S&&S.pity)||0,left:Math.max(0,Math.ceil((LUCK.until-Date.now())/1000))};}
+function luckHTML(){const L=luckInfo();
+ const f=n=>(+n).toFixed(2).replace(/\.?0+$/,'');
+ return `<div class="lt"><b>YOUR LUCK</b><big>x${f(L.base)}</big><span class="small">Epic and better</span></div>
+ <div class="chips"><span class="chip ${L.hi>1?'on':''}">Chroma+ x${f(L.hi)}</span>
+ <span class="chip ${L.tmp>1?'on':''}">${L.tmp>1?'Boost x'+f(L.tmp)+' ('+L.left+'s)':'No boost active'}</span>
+ <span class="chip ${L.gold?'on':''}">${L.gold?'Golden Hours: Legendary+ x1.5':'Golden Hours off'}</span></div>
+ <div class="pbar"><i style="width:${Math.min(100,L.pity/10)}%"></i></div><div class="ps">Chroma guarantee: ${Math.min(1000,L.pity)} / 1000 pulls</div>`;}
+const prevShop=renderShop;
+renderShop=function(){const r=prevShop.apply(this,arguments);
+ try{const pg=document.getElementById('page');if(pg&&!pg.querySelector('.luckBar')){const d=document.createElement('div');d.className='luckBar';d.innerHTML=luckHTML();const ph=pg.querySelector('.phead');if(ph&&ph.nextSibling)pg.insertBefore(d,ph.nextSibling);else pg.insertBefore(d,pg.firstChild);}}catch(e){}
+ return r;};
+setInterval(()=>{try{const d=document.querySelector('.luckBar');if(d&&S)d.innerHTML=luckHTML();}catch(e){}},1000);
+
+const CAT={brain:'simon hilo match type math mine ttt guess recall lights t2048 stack d_slide',luck:'slots',arcade:''};
+const catOf=id=>CAT.brain.split(' ').includes(id)?'brain':id==='slots'?'luck':'arcade';
+const prevG=renderGames;
+renderGames=function(){const r=prevG.apply(this,arguments);
+ try{const pg=document.getElementById('page'),gc=pg.querySelector('.gcards');if(!gc||pg.querySelector('.gtools'))return r;
+  const t=document.createElement('div');t.className='gtools';
+  t.innerHTML='<input id="gSearch" placeholder="Search games..."><button class="gchip on" data-f="all">ALL</button><button class="gchip" data-f="arcade">ARCADE</button><button class="gchip" data-f="brain">BRAIN</button><button class="gchip" data-f="luck">LUCK</button><button class="gchip" id="gRand">&#127922; RANDOM</button><span class="small" style="margin-left:auto">Games played: '+((S&&S.gp)||0)+'</span>';
+  gc.parentNode.insertBefore(t,gc);
+  let f='all';
+  const apply=()=>{const q=(document.getElementById('gSearch').value||'').toLowerCase();let n=0;
+   gc.querySelectorAll('.gcard').forEach(c=>{const id=c.dataset.g,txt=c.textContent.toLowerCase();const ok=(f==='all'||catOf(id)===f)&&(!q||txt.includes(q));c.style.display=ok?'':'none';if(ok)n++;});};
+  t.querySelectorAll('.gchip[data-f]').forEach(b=>b.onclick=()=>{f=b.dataset.f;t.querySelectorAll('.gchip[data-f]').forEach(x=>x.classList.toggle('on',x===b));apply();});
+  t.querySelector('#gSearch').oninput=apply;
+  t.querySelector('#gRand').onclick=()=>{const cs=[...gc.querySelectorAll('.gcard')].filter(c=>c.style.display!=='none'&&c.dataset.g!=='vault');if(cs.length)cs[Math.floor(Math.random()*cs.length)].click();};
+ }catch(e){}
+ return r;};
+})();
+</script>
 </body>
 </html>
