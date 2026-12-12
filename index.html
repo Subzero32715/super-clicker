@@ -7384,23 +7384,67 @@ setInterval(()=>{try{
 
 /* ---- GLITCHED look after the live event (visual only) ---- */
 const st=document.createElement('style');st.textContent=`
-html.glitched body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2147478000;background:repeating-linear-gradient(0deg,rgba(0,0,0,.10) 0 1px,transparent 1px 3px);mix-blend-mode:multiply;animation:glFlick 5s steps(1) infinite}
-html.glitched body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:2147477999;background:linear-gradient(90deg,rgba(255,0,80,.05),transparent 30%,transparent 70%,rgba(0,220,255,.06))}
 html.glitched .phead h2,html.glitched h2,html.glitched h3{text-shadow:2px 0 #ff2a6a,-2px 0 #19e0ff;animation:glText 6s infinite}
 html.glitched img.pix{filter:drop-shadow(1px 0 rgba(255,0,90,.55)) drop-shadow(-1px 0 rgba(0,230,255,.55))}
 html.glitched .gcard,html.glitched .pack,html.glitched .panel{box-shadow:2px 0 0 rgba(255,0,90,.18),-2px 0 0 rgba(0,230,255,.18)}
 html.glitched #app{animation:glJit 7s infinite}
 html.glitched.glburst #app{filter:hue-rotate(40deg) saturate(1.4) drop-shadow(4px 0 rgba(255,0,100,.7)) drop-shadow(-4px 0 rgba(0,230,255,.7));transform:translateX(3px) skewX(-1.2deg)}
 html.glitched.glburst2 #app{filter:invert(.08) contrast(1.2) drop-shadow(-6px 0 rgba(255,0,100,.6));transform:translateX(-5px)}
-html.glitched.glcalm body::after,html.glitched.glcalm #app,html.glitched.glcalm h2,html.glitched.glcalm h3{animation:none}
+html.glitched.glcalm #app,html.glitched.glcalm h2,html.glitched.glcalm h3{animation:none}
 @keyframes glFlick{0%{opacity:1}92%{opacity:.5}94%{opacity:1}97%{opacity:.7}100%{opacity:1}}
 @keyframes glText{0%,90%,100%{transform:none;clip-path:none}92%{transform:translateX(-3px);clip-path:inset(30% 0 40% 0)}94%{transform:translateX(3px);clip-path:inset(60% 0 10% 0)}96%{transform:none}}
 @keyframes glJit{0%,93%,100%{transform:none}94%{transform:translateX(2px)}95%{transform:translateX(-3px) skewX(.6deg)}96%{transform:translateX(1px)}}
-@media (prefers-reduced-motion:reduce){html.glitched body::after,html.glitched #app,html.glitched h2,html.glitched h3{animation:none!important}}`;
+@media (prefers-reduced-motion:reduce){html.glitched #app,html.glitched h2,html.glitched h3{animation:none!important}}`;
 document.head.appendChild(st);
 const eventOver=()=>{try{const T=nextSaturday();return !!(S&&(S.trapped||(S.fight&&S.fight.done)))||Date.now()>=T+20*60000;}catch(e){return false;}};
 setInterval(()=>{try{const on=eventOver();const d=document.documentElement;d.classList.toggle('glitched',on);d.classList.toggle('glcalm',!!(ST&&ST.calm));}catch(e){}},1500);
 (function burst(){setTimeout(()=>{try{const d=document.documentElement;if(d.classList.contains('glitched')&&!d.classList.contains('glcalm')&&!(typeof uiBusy==='function'&&0)){const c=Math.random()<.5?'glburst':'glburst2';d.classList.add(c);setTimeout(()=>d.classList.remove(c),120+Math.random()*130);if(Math.random()<.35)setTimeout(()=>{d.classList.add('glburst');setTimeout(()=>d.classList.remove('glburst'),90);},260);}}catch(e){}burst();},3500+Math.random()*7000);})();
+})();
+</script>
+<script>
+/* SHOW KEEP-PACKS IN ELITE TAB TOO */
+(function(){
+const KEEPIDS=['c_evilhunt','c_bill'];
+const prev=renderShop;
+renderShop=function(){const r=prev.apply(this,arguments);
+ try{
+  const box=document.querySelector('#page .packs');
+  if(box&&typeof SHOPTAB!=='undefined'&&SHOPTAB==='elite'){
+   KEEPIDS.slice().reverse().forEach(id=>{
+    if(box.querySelector('.pack[data-id="'+id+'"]'))return;
+    const pk=PACKS.find(x=>x.id===id);if(!pk||!packVisible(pk))return;
+    const t=document.createElement('div');t.innerHTML=packHTML(pk);const el=t.firstElementChild;if(!el)return;
+    el.onclick=()=>{S.instant?openPack(pk):previewPack(pk);};
+    box.insertBefore(el,box.firstChild);
+   });
+  }
+ }catch(e){}
+ return r;};
+})();
+</script>
+<script>
+/* TOKON BAN v2 */
+(function(){
+const KEEP=['c_bill','c_evilhunt'];
+const FUZ=/t[o0u]+[ck]+[o0e]*n|tokon|token|tokn/i;
+let banned={};try{localStorage.removeItem('sc_banpk');}catch(e){}
+const saveB=()=>{try{localStorage.setItem('sc_banpk',JSON.stringify(banned));}catch(e){}};
+const isBad=pk=>{if(!pk)return false;const id=String(pk.id||'');if(KEEP.includes(id))return false;
+ if(banned[id])return true;if(FUZ.test(String(pk.name||''))||FUZ.test(id))return true;
+ return Array.isArray(pk.items)&&pk.items.some(it=>FUZ.test(String(it.name||it.n||'')));};
+const prevAdd3=addCustomPack;
+addCustomPack=function(def,del){if(!del&&isBad(def))return;return prevAdd3.apply(this,arguments);};
+function purge(first){try{
+ let hit=false;
+ for(let i=PACKS.length-1;i>=0;i--){const pk=PACKS[i];const id=String(pk.id||'');
+  // packs that exist at load and are custom (made in the owner panel), except the kept ones
+  
+  if(isBad(pk)){hit=true;(pk.items||[]).forEach(it=>{try{delete ITEMS[it.key];}catch(e){}});PACKS.splice(i,1);}}
+ let ch=false;for(const k of Object.keys(SPEC||{})){const e=SPEC[k];if(!e)continue;const cp=e.cpack;if(cp&&!KEEP.includes(String(cp.id))&&(banned[String(cp.id)]||isBad(cp))){delete SPEC[k];ch=true;}}
+ if(ch)lsSet('sc_specials',SPEC);
+ if(hit&&typeof cur!=='undefined'&&(cur==='shop'||cur==='index'))go(cur);
+}catch(e){}}
+purge(true);setInterval(()=>purge(false),1500);
 })();
 </script>
 </body>
