@@ -8121,5 +8121,24 @@ const clean=()=>{try{
 clean();setInterval(clean,1500);
 })();
 </script>
+<script>
+/* OLD CIPHER EVENT/FIGHT: ALL ENTRY POINTS DISABLED */
+(function(){
+const noop=function(){return Promise.resolve();};
+try{cipherEvent=noop;}catch(e){}
+try{finReceive=noop;}catch(e){}
+try{fightShowReceive=noop;}catch(e){}
+try{fightReceive=noop;}catch(e){}
+try{fightShowApply=function(){};}catch(e){}
+try{finaleAll=noop;}catch(e){}
+try{showFightAll=noop;}catch(e){}
+try{const tr=termReceive;termReceive=function(d){const t=d&&d.raw&&d.raw.type;if(t==='finale'||t==='fightshow'||t==='fight')return;return tr.apply(this,arguments);};}catch(e){}
+try{const aa=applyAdmin;applyAdmin=function(m){if(m&&(m.type==='cipherlive'||m.type==='finale'||m.type==='fightshow'||m.type==='fight'))return;return aa.apply(this,arguments);};}catch(e){}
+try{['sc_fightshow','sc_finv','sc_fight','sc_cipherlive'].forEach(k=>localStorage.removeItem(k));}catch(e){}
+try{FS={v:0,raw:null};FINV={v:0,raw:null};FG={v:0,raw:null};}catch(e){}
+const kill=()=>{try{['fin','cev','cs'].forEach(id=>{const e=document.getElementById(id);if(e)e.remove();});try{CEV=null;}catch(x){}}catch(e){}};
+setInterval(kill,1000);
+})();
+</script>
 </body>
 </html>
